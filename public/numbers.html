@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- How SetScape works out its numbers, and where they differ from Hevy's own (I-66). Keep in step with app.js (the J() explanations) and pipeline.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How SetScape counts · SetScape for Hevy</title>
+    <link rel="icon" href="brand/mark.svg" type="image/svg+xml" />
+    <style>
+      :root { color-scheme: light dark; --fg: #191C1C; --muted: #3F4849; --bg: #F7FAF9; --line: #BEC8C9; --accent: #00696F; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #E0E3E3; --muted: #BEC8C9; --bg: #101414; --line: #3F4849; --accent: #80D4DA; } }
+      body { margin: 0; font: 16px/1.6 system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+      main { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+      h1 { margin: 0 0 4px; font-size: 28px; }
+      h2 { margin: 32px 0 8px; font-size: 19px; }
+      .sub { margin: 0; color: var(--muted); }
+      a { color: var(--accent); }
+      table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+      th { color: var(--muted); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="./">← SetScape for Hevy</a></p>
+      <h1>How SetScape counts</h1>
+      <p class="sub">And why a number can differ from the one in the Hevy app. Last updated 21 December 2026</p>
+
+      <h2>In short</h2>
+      <p>SetScape reads the same workouts you logged in Hevy and follows Hevy’s own rules where it can. Where it differs, it’s
+        on purpose, or because SetScape doesn’t ask Hevy for something (like your body weight). Here’s each case.</p>
+
+      <h2>The same as Hevy</h2>
+      <table>
+        <tr><th scope="row">Estimated 1RM</th><td>Worked out the way Hevy does it: the weight divided by a percentage for the number of reps
+          (100% for 1 rep, 89% for 5, 75% for 10). So 75 kg × 10 gives 100 kg in both. Prefer Epley, Brzycki or Lombardi? Pick one under Settings, Estimated 1RM, and every est. 1RM, trend and PR uses it.</td></tr>
+        <tr><th scope="row">Secondary muscles</th><td>A set counts as a full set for the exercise’s main muscle and half a set for each
+          secondary muscle, as in Hevy’s sets per muscle group.</td></tr>
+        <tr><th scope="row">Records (PRs)</th><td>A PR is a new record in any of these: best est. 1RM, heaviest weight and best set volume (weight × reps of one set) for weighted lifts;
+          most reps in a set for bodyweight moves; longest time for holds like a plank. Assisted moves (assisted pull-ups, dips)
+          get rep records only, as the weight you log is the help from the machine or band, not weight lifted.</td></tr>
+      </table>
+
+      <h2>Different on purpose</h2>
+      <table>
+        <tr><th scope="row">Streak</th><td>Hevy’s streak counts weeks in a row with any workout. SetScape’s counts weeks in a row that hit
+          <em>your weekly target</em> (3 workouts unless you change it in Settings), so it can be shorter. Turn the target off
+          and the two match.</td></tr>
+        <tr><th scope="row">Warm-up sets</th><td>SetScape always leaves warm-ups out of sets, volume and records, weighted warm-ups too, so you see
+          your working sets and working volume. Hevy counts warm-ups in its sets per muscle group, and in volume and records if its warm-up setting is on.</td></tr>
+        <tr><th scope="row">Est. 1RM from high-rep sets</th><td>Only sets of 12 reps or fewer count towards est. 1RM records and trends,
+          because estimates from more reps are rough. Hevy has no such cap. A high-rep set can still set a best set volume record. A lift you’ve only ever done for more than 12 reps uses those sets, so it still gets a trend.</td></tr>
+        <tr><th scope="row">PR count</th><td>An exercise in a workout counts as one PR however many records it set. Hevy gives a medal for each
+          record, and tracks a few record types SetScape doesn’t (such as best session volume), so its count can be higher.</td></tr>
+      </table>
+
+      <h2>Different because SetScape doesn’t ask for it</h2>
+      <table>
+        <tr><th scope="row">Volume of pull-ups, dips and similar</th><td>If you’ve logged your body weight, Hevy adds it to the volume of
+          exercises that lift your whole body. SetScape doesn’t ask Hevy for body measurements, so it counts only the weight you
+          add (a belt or vest). Bodyweight-only sets have no volume.</td></tr>
+      </table>
+
+      <p>Something still doesn’t match? <a href="mailto:jacob@datavizdiary.com">Let us know</a>.</p>
+      <p class="sub">SetScape is an independent add-on, not made or endorsed by Hevy. <a href="privacy.html">Privacy notice</a>.</p>
+    </main>
+  </body>
+</html>

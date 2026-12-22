@@ -1,0 +1,25 @@
+// Cloudflare Worker config for SetScape for Hevy (https://setscape.app; the old
+// https://setscape.jacro.workers.dev forwards there, see server/worker.js).
+// Deploys: Cloudflare Workers Builds deploys it from the private repo where SetScape is developed.
+// Secrets are not here: HEVY_CLIENT_SECRET is a Secret in the Worker's dashboard settings
+// (Variables and Secrets). SESSION_SECRET is optional (see server/session.js). For local
+// `npx wrangler dev`, put them in .dev.vars, which is gitignored, with
+// APP_ORIGIN=http://localhost:8787. Terms compliance: compliance.md.
+{
+  "name": "setscape",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // The pages run the Worker too, only so an old address forwards to APP_ORIGIN.
+    "run_worker_first": ["/api/*", "/", "/index.html", "/privacy", "/privacy.html"]
+  },
+  "vars": {
+    "APP_ORIGIN": "https://setscape.app",
+    // Public by design: it appears in every sign-in link. The client secret is a Cloudflare secret.
+    "HEVY_CLIENT_ID": "988b7d04b9c8c9a737a0491f5553d2c1"
+  },
+  // Off: request logs would record the one-time sign-in code in the callback URL (terms §3).
+  "observability": { "enabled": false }
+}

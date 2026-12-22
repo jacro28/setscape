@@ -1,0 +1,802 @@
+/* SetScape for Hevy: brand identity on Material Design 3 (17 Dec 2026). See product/brand.md.
+   Loaded AFTER app/styles.css, which it only overrides. app.js reads every chart colour from the app's
+   tokens (--good, --bad, --ramp-N ...), so remapping them here re-colours the charts with no JS change.
+   Colour roles are M3 tonal palettes made with Google's material-color-utilities from three seeds:
+     primary  #00838A  "Ridge teal"   (hue of the original brand teal #00afb9)  -> good / better / PR
+     tertiary #F4A261  "Summit peach"                                            -> neutral, the top plate in the mark
+     error    #F07167  "Coral"        (the original brand coral)                 -> bad / worse / missed
+   Neutrals carry a trace of the teal hue (chroma 4-8). Contrast checked: text >= 4.5:1, marks >= 3:1. */
+
+/* ======================================================================== M3 colour roles */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --md-primary: #00696F; --md-on-primary: #FFFFFF;
+  --md-primary-container: #9CF0F7; --md-on-primary-container: #002022;
+  --md-secondary: #4D6264;
+  --md-secondary-container: #D0E7E8; --md-on-secondary-container: #091F20;
+  --md-tertiary: #8D4F17; --md-tertiary-container: #FFDCC4; --md-on-tertiary-container: #2F1400;
+  --md-error: #A73732; --md-error-container: #FFDAD6; --md-on-error-container: #410003;
+  --md-surface: #F7FAF9; --md-on-surface: #191C1C; --md-on-surface-variant: #3F4849;
+  --md-surface-container-lowest: #FFFFFF; --md-surface-container-low: #F2F4F4; --md-surface-container: #ECEEEE;
+  --md-surface-container-high: #E6E9E8; --md-surface-container-highest: #E0E3E3;
+  --md-outline: #6F797A; --md-outline-variant: #BEC8C9;
+  --md-scrim: rgba(0, 0, 0, 0.32);
+  --md-page: var(--md-surface-container);
+  --md-shadow: rgba(0, 0, 0, 0.3); --md-shadow-ambient: rgba(0, 0, 0, 0.15);
+  /* brand mark */
+  --brand-tile: #00696F; --brand-ridge: #E8FEFF; --brand-plate: #FFB780;
+
+  /* the app's tokens, on M3 roles. Meaning stays: good = primary, bad = error (coral), neutral = tertiary (peach) */
+  --bg: var(--md-surface-container-lowest); --bg-band: var(--md-surface-container-low); --highlight: var(--md-secondary-container);
+  --text: var(--md-on-surface); --text-muted: var(--md-on-surface-variant); --rule: var(--md-outline-variant);
+  /* I-115 (20 Dec): workout-focus colours share no hue with the status colours (teal = on target / done /
+     primary, coral = missed / down). Blue, amber, magenta; checked with the dataviz validator: all pairs pass
+     colour-blind separation (worst 12.6 protan light, 10.1 dark) and the lightness band, 3:1 on the surface. */
+  --f-push: #3E5BD6; --f-pull: #946A00; --f-legs: #B8358A;
+  --good: #00696F; --good-text: #00696F;           /* primary tone 40: 6.5:1 */
+  --bad: #E9685E; --bad-text: #A73732;              /* coral tone 60 marks (3.2:1), tone 40 text (6.5:1) */
+  --neutral: #FFCAA4; --context: #BEC8C9;
+  --warm-row: rgba(255, 220, 196, 0.45);
+  --body: #E6E9E8; --body-line: #BEC8C9;
+  --icon-fig: #3F4849; --icon-eq: #E0E3E3; --icon-eq-line: #6F797A;
+  --ramp-1: #AEDDE0; --ramp-2: #00A0A9; --ramp-3: #004F54;   /* tone 85 (chroma 24), data tones 60 / 30 */
+  --ramp-1-text: #002022; --ramp-2-text: #001112; --ramp-3-text: #FFFFFF;
+  --secondary: #1DBDC6;                            /* data tone 70: lesser credit */
+  --cardio-2: #7F9597; --cardio-3: #AFBFC0; --cardio-4: #D2DCDC;  /* cardio stacked by activity: lighter steps of the slate */
+  --load-bar: #4D6264; --wip-op: 0.24;             /* weekly load bars (slate, 6.5:1); week-in-progress band */
+  --on-good: #FFFFFF;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --md-primary: #80D4DA; --md-on-primary: #00373A;
+  --md-primary-container: #004F54; --md-on-primary-container: #9CF0F7;
+  --md-secondary: #B4CBCC;
+  --md-secondary-container: #364A4C; --md-on-secondary-container: #D0E7E8;
+  --md-tertiary: #FFB780; --md-tertiary-container: #6F3800; --md-on-tertiary-container: #FFDCC4;
+  --md-error: #FFB4AC; --md-error-container: #87201D; --md-on-error-container: #FFDAD6;
+  --md-surface: #101414; --md-on-surface: #E0E3E3; --md-on-surface-variant: #BEC8C9;
+  --md-surface-container-lowest: #0B0F0F; --md-surface-container-low: #191C1C; --md-surface-container: #1D2020;
+  --md-surface-container-high: #272B2B; --md-surface-container-highest: #323536;
+  --md-outline: #899393; --md-outline-variant: #3F4849;
+  --md-page: var(--md-surface);
+  --md-shadow: rgba(0, 0, 0, 0.6); --md-shadow-ambient: rgba(0, 0, 0, 0.3);
+  --brand-tile: #004F54; --brand-ridge: #9CF0F7; --brand-plate: #FFB780;
+
+  /* in dark, panels sit one step above the page */
+  --bg: var(--md-surface-container); --bg-band: var(--md-surface-container-high); --highlight: var(--md-secondary-container);
+  --text: var(--md-on-surface); --text-muted: var(--md-on-surface-variant); --rule: var(--md-outline-variant);
+  --f-push: #6E8BFF; --f-pull: #B98C00; --f-legs: #D060C0;
+  --good: #1DBDC6; --good-text: #4CD9E3;           /* data tone 70 marks (7.2:1), 80 text (9.6:1) */
+  --bad: #E9685E; --bad-text: #FFB4AC;
+  --neutral: #FFB780; --context: #3F4849;
+  --warm-row: rgba(255, 183, 128, 0.10);
+  --body: #272B2B; --body-line: #3F4849;
+  --icon-fig: #BEC8C9; --icon-eq: #323536; --icon-eq-line: #899393;
+  --ramp-1: #007A80; --ramp-2: #00ACB5; --ramp-3: #4EE0EA;   /* tone ~45 (3.2:1 on the panel; tone 30 was 1.75:1, owner 18 Dec), then 1.85:1 and 1.74:1 steps. I-16 (20 Dec): the top step is a strong cyan, not pale #80D4DA, so "most" reads as most, not as selected */
+  --ramp-1-text: #FFFFFF; --ramp-2-text: #001112; --ramp-3-text: #001112;
+  --secondary: #00939A;                            /* data tone ~55: dimmer than good, about 4.4:1 on the panel, and between ramp-1 and ramp-2 so it never matches a heatmap step (tone 40 was 2.6:1; release QA and code review, 21 Dec) */
+  --cardio-2: #8EA3A5; --cardio-3: #B6C5C6; --cardio-4: #DCE5E5;
+  --load-bar: #647B7D; --wip-op: 0.6;              /* 3.7:1 on the panel and 3.5:1 under the white average line; the band at 0.24 vanished */
+  --on-good: #001112;
+}
+
+/* ======================================================================== type: the platform's own sans
+   No web font: the app loads nothing from other origins. This stack gives Segoe UI Variable on Windows,
+   SF Pro on Apple and Roboto (M3's own face) on Android. */
+:root { --brand-font: system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+/* M3 state layers: hover 8%, focus/press 12% of the content colour */
+:root { --sl-hover: 8%; --sl-press: 12%;
+  --elev-1: 0 1px 2px var(--md-shadow), 0 1px 3px 1px var(--md-shadow-ambient);
+  --elev-2: 0 1px 2px var(--md-shadow), 0 2px 6px 2px var(--md-shadow-ambient);
+  --elev-3: 0 4px 8px 3px var(--md-shadow-ambient), 0 1px 3px var(--md-shadow);
+  --m3-font: var(--brand-font);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.55 18 3.85 12.3l1.43-1.43 4.27 4.28 9.17-9.18 1.43 1.43z'/%3E%3C/svg%3E");
+  --spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c.5 4.9 3.1 7.5 8 8-4.9.5-7.5 3.1-8 8-.5-4.9-3.1-7.5-8-8 4.9-.5 7.5-3.1 8-8zm7 12c.25 2.2 1.3 3.25 3.5 3.5-2.2.25-3.25 1.3-3.5 3.5-.25-2.2-1.3-3.25-3.5-3.5 2.2-.25 3.25-1.3 3.5-3.5z'/%3E%3C/svg%3E");
+}
+
+/* ======================================================================== base */
+html, body { background: var(--md-page); color: var(--md-on-surface); }
+body { font-family: var(--m3-font); font-size: 14px; line-height: 1.43; letter-spacing: 0.016em; }
+svg text { font-family: var(--m3-font); letter-spacing: 0.02em; }
+:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; border-radius: 4px; }
+#app { padding: 20px 24px 16px; }
+* { transition-timing-function: var(--ease); }
+
+/* ======================================================================== top app bar */
+.hdr { column-gap: 16px; padding: 4px 0 20px; }
+.mark { width: 56px; height: 56px; border-radius: 16px; background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.title { font-size: 32px; font-weight: 400; letter-spacing: 0; line-height: 40px; }
+.title .cont { color: var(--md-primary); font-weight: 400; }
+.sub { font-size: 14px; color: var(--md-on-surface-variant); margin-top: 2px; }
+/* standard icon button */
+.theme-btn { width: 48px; height: 48px; border: 0; background: transparent; color: var(--md-on-surface-variant); }
+.theme-btn:hover { background: color-mix(in srgb, var(--md-on-surface-variant) var(--sl-hover), transparent); color: var(--md-on-surface-variant); }
+.theme-btn svg { width: 24px; height: 24px; }
+
+/* ======================================================================== filters: a card of filter chips */
+.filters { background: var(--bg); border-radius: 16px; padding: 16px 20px; gap: 16px 40px; }
+.filters.collapsed { padding: 8px 20px; gap: 8px 24px; }
+.seg { gap: 8px; }
+/* filter chip */
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 32px; min-height: 32px; padding: 0 16px; border-radius: 8px;
+  border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface-variant);
+  font-size: 14px; font-weight: 500; letter-spacing: 0.007em; transition: background 200ms, color 200ms, border-color 200ms; }
+.pill:hover { background: color-mix(in srgb, var(--md-on-surface-variant) var(--sl-hover), transparent); color: var(--md-on-surface-variant); }
+.pill[aria-selected="true"], .pill[aria-pressed="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; padding-left: 8px; }
+.pill[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--md-on-secondary-container) var(--sl-hover), var(--md-secondary-container)); }
+.pill[aria-pressed="true"]::before { content: ''; width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+/* outlined text field */
+.custom input[type="date"] { height: 40px; min-height: 40px; border: 1px solid var(--md-outline); border-radius: 4px; padding: 0 12px; background: transparent; color: var(--md-on-surface); }
+.custom input[type="date"]:focus { outline: none; border: 2px solid var(--md-primary); padding: 0 11px; }
+.custom { color: var(--md-on-surface-variant); gap: 8px; }
+.period { border-top: 1px solid var(--md-outline-variant); padding-top: 12px; gap: 6px 24px; font-size: 14px; }
+.pk { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: var(--md-on-surface-variant); }
+.period b { font-weight: 500; }
+.pn, .pmuted { color: var(--md-on-surface-variant); }
+.pchip { padding: 4px 12px; border: 1px dashed var(--md-outline); border-radius: 8px; }
+
+/* ======================================================================== view tabs: navigation-drawer style items */
+.tabs { gap: 8px; margin: 12px 0 0; padding: 6px; border: 0; background: var(--bg); border-radius: 28px; }
+/* each tab as wide as its text, spare room shared out, so a longer question ("When do I train?") keeps to one line */
+@media (min-width: 1440px) { .tabs { grid-template-columns: repeat(6, auto); } }  /* needs ~1380px of tabs (six with Flow, I-134) */
+.tab { gap: 12px; padding: 10px 20px 10px 16px; min-height: 56px; border: 0; border-radius: 28px; background: transparent; color: var(--md-on-surface-variant);
+  transition: background 200ms, color 200ms; }
+.tab:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); border-color: transparent; }
+.ticon { width: 24px; height: 24px; border-radius: 0; background: none; color: var(--md-on-surface-variant); }
+.ticon svg { width: 24px; height: 24px; }
+.tlbl { font-size: 14px; font-weight: 500; letter-spacing: 0.007em; color: var(--md-on-surface); }
+/* six tabs (Flow, I-134): label and icon only; the question stays as the tab's tooltip and on each page (owner, 21 Dec) */
+.tq { display: none; }
+.tab[aria-selected="true"], .tab[aria-selected="true"]:hover { background: var(--md-secondary-container); border: 0; }
+.tab[aria-selected="true"]::after { display: none; }
+.tab[aria-selected="true"] .ticon { background: none; color: var(--md-on-secondary-container); }
+.tab[aria-selected="true"] .tlbl { color: var(--md-on-secondary-container); font-weight: 700; }
+.tab[aria-selected="true"] .tq { color: var(--md-on-secondary-container); }
+
+/* ======================================================================== KPIs: one card each */
+.kpis { gap: 12px; padding: 12px 0 0; border: 0; }
+.kpi { background: var(--bg); border-radius: 16px; padding: 12px 18px 10px; }
+.kpi-note { margin-top: 8px; }
+.kpi .lbl, .lbl { font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0.04em; color: var(--md-on-surface-variant); }
+.kpi .big { font-size: 30px; font-weight: 400; line-height: 36px; margin: 2px 0 0; letter-spacing: 0; }  /* I-106: was 36/44 */
+.unit { font-size: 55%; letter-spacing: 0.02em; margin-left: 3px; }
+.delta { font-size: 12px; font-weight: 500; letter-spacing: 0.03em; }
+.delta .vs { font-weight: 400; }
+
+/* ======================================================================== takeaway: a tonal card with an insight icon */
+/* a quiet panel (owner, 18 Dec): a thin accent bar on the left instead of a full tinted block */
+.takeaway { position: relative; margin: 16px 0 0; padding: 4px 0 4px 16px; background: none; color: var(--md-on-surface);
+  border: 0; border-left: 3px solid var(--md-primary); border-radius: 0; font-size: 15px; line-height: 23px; letter-spacing: 0.02em; }
+.takeaway::before { display: none; }
+.takeaway b { font-weight: 700; }
+.takeaway:has(.tk-alert) { border: 0; }
+.takeaway .tk-alert { margin: 0 0 10px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--md-error-container); color: var(--md-on-error-container); font-weight: 500; }
+.takeaway .tk-alert::before { color: var(--md-error); }
+
+/* ======================================================================== the view: one large surface */
+.view { margin-top: 16px; padding: 8px 28px 28px; background: var(--bg); border-radius: 28px; }
+.ctitle { font-size: 22px; font-weight: 400; line-height: 28px; margin: var(--sp-5) 0 6px; letter-spacing: 0; }
+.view > .ctitle:first-child, .view > :first-child > .ctitle:first-child, .card > .ctitle:first-child { margin-top: var(--sp-3); }
+.ctitle b { font-weight: 500; color: var(--md-primary); }
+.csub { font-size: 16px; font-weight: 500; letter-spacing: 0.01em; }
+.legend { font-size: 12px; letter-spacing: 0.03em; gap: 4px 16px; }
+.legend .dot { width: 10px; height: 10px; }
+.legend .sq { border-radius: 3px; }
+.note { font-size: 12px; letter-spacing: 0.03em; }
+/* Overview cards: outlined cards inside the surface */
+.grid2 { gap: 16px; }
+.card { border: 1px solid var(--md-outline-variant); border-radius: 16px; padding: 4px 20px 16px; }
+.card > .ctitle:first-child { margin-top: 16px; }
+/* text buttons */
+.linkbtn, .back { display: inline-flex; align-items: center; height: 40px; min-height: 40px; padding: 0 12px; margin-left: -12px; border-radius: 20px;
+  color: var(--md-primary); font-size: 14px; font-weight: 500; letter-spacing: 0.007em; transition: background 200ms; }
+.linkbtn:hover, .back:hover { text-decoration: none; background: color-mix(in srgb, var(--md-primary) var(--sl-hover), transparent); }
+.back { margin-bottom: 8px; padding-bottom: 0; }
+
+/* view controls: M3 segmented buttons and switches */
+.ctl-bar { gap: 12px 32px; margin-top: 16px; }
+.ctl-lbl { font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0.007em; color: var(--md-on-surface-variant); }
+.segc { padding: 0; gap: 0; border-radius: 20px; background: none; border: 1px solid var(--md-outline); overflow: hidden; }
+.segc button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; height: 40px; padding: 0 16px; border-radius: 0;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.007em; color: var(--md-on-surface); }
+.segc button + button { border-left: 1px solid var(--md-outline); }
+.segc button:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.segc button[aria-checked="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 500; box-shadow: none; padding-left: 12px; }
+.segc button[aria-checked="true"]::before { content: ''; width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+.toggle { gap: 16px; font-size: 14px; color: var(--md-on-surface); min-height: 40px; }
+.toggle .track { width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--md-outline); background: var(--md-surface-container-highest); transition: background 200ms, border-color 200ms; }
+.toggle .knob { top: 6px; left: 6px; width: 16px; height: 16px; background: var(--md-outline); box-shadow: none; transition: left 200ms, top 200ms, width 200ms, height 200ms, background 200ms; }
+.toggle:hover .knob { background: var(--md-on-surface-variant); }
+.toggle[aria-checked="true"] .track { background: var(--md-primary); border-color: var(--md-primary); }
+.toggle[aria-checked="true"] .knob { top: 2px; left: 22px; width: 24px; height: 24px; background: var(--md-on-primary); }
+.tg-note { margin-left: 8px; font-size: 12px; letter-spacing: 0.03em; }
+
+/* ======================================================================== ladder (Strength) */
+.ladder th { font-size: 14px; font-weight: 500; letter-spacing: 0.007em; color: var(--md-on-surface); padding: 8px 8px 4px; }
+.ladder td { padding: 5px 8px; }  /* I-106: denser rows (was 8px) */
+.ladder td.kv .delta, .ladder .ex-sub { line-height: 15px; }
+.ladder td.kv .big { line-height: 28px; }
+.ladder tbody tr.alt { background: var(--bg-band); }
+.ladder tbody tr:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.ladder tbody tr.alt:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), var(--bg-band)); }
+.ladder tbody tr.sel, .ladder tbody tr.sel:hover { background: var(--md-secondary-container); }
+.ladder tbody tr > td:first-child { border-radius: 12px 0 0 12px; }
+.ladder tbody tr > td:last-child { border-radius: 0 12px 12px 0; }
+.ladder tbody tr.ex-expand, .ladder tbody tr.ex-expand:hover { background: none; }
+.ex-name { font-weight: 500; font-size: 14px; }
+.ladder .big { font-size: 22px; font-weight: 400; }
+/* tonal icon button */
+.chev { width: 32px; height: 32px; border: 0; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 13px; }
+.ladder tbody tr:hover .chev, .ladder tbody tr:focus-visible .chev, .ladder tbody tr.sel .chev { background: var(--md-primary); color: var(--md-on-primary); }
+.ladder-hint { color: var(--md-primary); font-size: 14px; font-weight: 500; }
+.pr-tag { color: var(--md-on-primary-container); background: var(--md-primary-container); border: 0; border-radius: 4px; padding: 0 5px; line-height: 16px; letter-spacing: 0.05em; font-weight: 500; }
+.wu-tag { color: var(--md-on-tertiary-container); background: var(--md-tertiary-container); border-radius: 4px; padding: 0 5px; line-height: 16px; font-weight: 500; }
+/* exercise detail: a filled card, its own surface so chart halos match */
+.ex-detail { --bg: var(--md-surface-container-low); --bg-band: var(--md-surface-container); background: var(--bg); border: 0; border-radius: 24px; padding: 20px 24px; margin: 8px 0 16px; }
+[data-theme="dark"] .ex-detail { --bg: var(--md-surface-container-high); --bg-band: var(--md-surface-container-highest); }
+.ex-detail .ex-close { top: 12px; right: 12px; }
+
+/* ======================================================================== tables */
+table.data { font-size: 14px; }
+table.data th { font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0.04em; color: var(--md-on-surface-variant); border-bottom: 1px solid var(--md-outline-variant); padding: 8px; }
+table.data td { padding: 8px; border-bottom: 1px solid var(--md-outline-variant); }
+table.data tr.exrow td { background: var(--bg-band); font-weight: 500; padding-top: 10px; }
+table.data tbody tr.click:hover, table.pr-table tbody tr.click:hover td { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+table.pr-table tr.grp th { font-size: 14px; font-weight: 500; color: var(--md-on-surface); letter-spacing: 0.007em; }
+table.pr-table tr.grp th[rowspan] { font-weight: 500; text-transform: none; font-size: 12px; letter-spacing: 0.04em; }
+table.pr-table tbody tr:nth-child(even) td { background: var(--bg-band); }
+table.pr-table b { font-weight: 500; }
+
+/* ======================================================================== Consistency */
+.cons-strip { --bg: var(--md-surface-container-low); --bg-band: var(--md-surface-container); background: var(--bg); border-radius: 24px; padding: 20px 28px; }
+[data-theme="dark"] .cons-strip { --bg: var(--md-surface-container-high); }
+.cs-item .big, .ov-stats .big { font-weight: 400; }
+.tod { border-top: 1px solid var(--md-outline-variant); }
+
+/* ======================================================================== Balance: month cards and folded sections */
+.month { border: 1px solid var(--md-outline-variant); border-radius: 12px; padding: 6px 6px 4px; background: transparent; transition: background 200ms, border-color 200ms; }
+.month:hover { border-color: var(--md-outline-variant); background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.month.sel { background: var(--md-secondary-container); border-color: var(--md-secondary-container); }
+.m-lbl { font-size: 12px; }
+.m-lbl b { font-weight: 500; }
+.more-sec { border-top: 1px solid var(--md-outline-variant); }
+.more-sec > summary { padding: 12px 0; border-radius: 12px; align-items: baseline; }
+.more-sec > summary .ctitle { margin: 0; }  /* the title, its arrow and the "22 exercises · show" hint share one baseline */
+.more-sec > summary:hover { background: color-mix(in srgb, var(--md-on-surface) 4%, transparent); }
+.more-sec > summary::before { color: var(--md-on-surface-variant); width: 24px; text-align: center; }
+.more-sec > summary .more-hint { font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0.007em; color: var(--md-primary); }
+
+/* ======================================================================== dialog (workout detail) */
+.overlay { background: var(--md-scrim); padding: 48px 16px; }
+.to-top { border: 0; border-radius: 16px; width: 48px; height: 48px; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: var(--elev-2); }
+.to-top:hover { box-shadow: var(--elev-3, var(--elev-2)); filter: brightness(0.97); }
+.sheet { --bg: var(--md-surface-container-high); --bg-band: var(--md-surface-container-highest); background: var(--bg); border-radius: 28px; padding: 24px; box-shadow: var(--elev-3); }
+/* the body figure needs its own fill on the dialog surface */
+.sheet { --body: var(--md-surface-container-lowest); }
+[data-theme="dark"] .sheet { --body: var(--md-surface-container-highest); --body-line: var(--md-outline); }
+.sheet h2 { font-size: 24px; font-weight: 400; line-height: 32px; }
+.sheet .kpi { background: var(--md-surface-container-low); }
+[data-theme="dark"] .sheet .kpi { background: var(--md-surface-container); }
+.sheet .kpis { gap: 8px; }
+.sheet .kpi .big, .kpis.ex-kpis .kpi .big { font-size: 24px; line-height: 32px; }
+.kpis.ex-kpis { gap: 8px; }
+.ex-detail .kpi { background: var(--md-surface); }
+[data-theme="dark"] .ex-detail .kpi { background: var(--md-surface-container-low); }
+/* icon buttons for closing */
+.close, .ex-close { width: 48px; height: 48px; min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; background: transparent; color: var(--md-on-surface-variant); font-size: 20px; }
+.close:hover, .ex-close:hover { background: color-mix(in srgb, var(--md-on-surface-variant) var(--sl-hover), transparent); }
+.pick-list { border-top: 1px solid var(--md-outline-variant); }
+.pick-list li { border-bottom: 0; }
+.pick { border-radius: 12px; padding: 12px 16px; min-height: 56px; }
+.pick:hover, .pick:focus-visible { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.pick-title { font-weight: 500; }
+
+/* ======================================================================== rich tooltip */
+.tip { background: var(--md-surface-container); color: var(--md-on-surface); border: 0; border-radius: 12px; padding: 12px 16px; box-shadow: var(--elev-2); font-size: 14px; }
+.tip .t-date { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; }
+.tip .t-val { font-size: 22px; font-weight: 400; line-height: 28px; }
+
+.foot { border-top: 0; margin-top: 16px; padding: 8px 8px 0; font-size: 12px; letter-spacing: 0.03em; }
+
+/* ======================================================================== tablet */
+@media (max-width: 1023px) {
+  .tabs { border-radius: 24px; }
+  .tab { justify-content: center; padding: 10px 12px; }
+  .cons-strip { padding: 20px; }
+}
+
+/* ======================================================================== phone */
+@media (max-width: 767px) {
+  #app { padding: 8px 12px 12px; }
+  .title { font-size: 24px; line-height: 32px; }
+  .mark { width: 44px; height: 44px; border-radius: 12px; }
+  .hdr { padding-bottom: 12px; }
+  .filters { border-radius: 16px; padding: 4px 16px 16px; }
+  .filters.collapsed { padding: 2px 16px; }
+  .fsum { min-height: 48px; font-size: 14px; }
+  .pill { height: 40px; min-height: 40px; font-size: 14px; }
+  .seg .pill { padding: 0 14px; }
+  .seg .pill[aria-pressed="true"] { padding-left: 8px; }
+  .custom input[type="date"] { height: 48px; min-height: 48px; }
+  .period { font-size: 14px; }
+  /* tabs: a scrolling row of pills, like M3 filter tabs */
+  .tabs { padding: 6px; margin-right: 0; border-radius: 28px; gap: 4px; }
+  .tab { min-height: 48px; padding: 6px 16px 6px 12px; gap: 8px; border-radius: 24px; }
+  .kpis { gap: 8px; padding-top: 12px; }
+  .kpi { padding: 10px 10px 10px 12px; border-radius: 12px; }
+  .kpi .big { font-size: 22px; line-height: 28px; }
+  .kpi-note { padding: 0 4px; }
+  .takeaway { padding: 2px 0 2px 12px; font-size: 15px; line-height: 22px; }
+  .takeaway.folded { max-height: 48px; }
+  .takeaway::before { display: none; }
+  /* one inner edge for text and charts alike (owner, 21 Dec): 8px plus 4px on top-level text only left nested
+     text (Effort, Flow) 4px off its headings */
+  .view { padding: 4px 12px 16px; border-radius: 24px; margin-top: 12px; }
+  .ctitle { font-size: 20px; line-height: 26px; }
+  .grid2 { gap: 12px; margin: 0 -4px; }
+  .card { padding: 4px 12px 8px; }
+  .ex-detail { padding: 16px 14px; border-radius: 20px; }
+  .segc button { min-height: 40px; height: 40px; padding: 0 12px; font-size: 14px; }
+  .segc button[aria-checked="true"] { padding-left: 8px; }
+  .cons-strip { padding: 16px; border-radius: 20px; }
+  table.pr-table td:first-child, table.pr-table th:first-child { background: var(--bg); }
+  .lbl, .legend, .note, .delta, svg text { font-size: 12px; }
+  .chev { width: 24px; height: 24px; font-size: 11px; }
+  .ladder td { padding: 6px 4px; }
+  .ladder th { padding: 6px 4px 2px; }
+  .ladder .big { font-size: 22px; }
+  .overlay { padding: 0; }
+  .sheet { border-radius: 0; min-height: 100%; padding: 16px; box-shadow: none; }
+  /* tooltip becomes an M3 bottom sheet with a drag handle */
+  .tip { border-radius: 28px 28px 0 0; padding: 22px 20px 20px; background: var(--md-surface-container-low); box-shadow: var(--elev-1); }
+  .tip::before { content: ''; position: absolute; top: 8px; left: 50%; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--md-on-surface-variant); opacity: 0.4; }
+}
+
+/* ======================================================================== SetScape: brand bar + title */
+.mark .bm-tile, .bmark .bm-tile { fill: var(--brand-tile); }
+.mark .bm-plate, .bmark .bm-plate { fill: var(--brand-plate); }
+.mark .bm-ridge, .bmark .bm-ridge { fill: var(--brand-ridge); }
+.hdr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand theme" "title title" "sub sub"; column-gap: 16px; align-items: center; padding: 0 0 14px; }
+.hdr .brand { grid-area: brand; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hdr .theme-btn { grid-area: theme; }
+.hdr .title { grid-area: title; margin-top: 12px; }
+.hdr .sub { grid-area: sub; margin-top: 6px; }
+svg.mark { width: 40px; height: 40px; border-radius: 0; background: none; flex: none; }
+.wordmark { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 28px; color: var(--md-on-surface); white-space: nowrap; }
+.wordmark .for { font-weight: 400; letter-spacing: 0; color: var(--md-on-surface-variant); }
+.title { font-size: 30px; line-height: 38px; font-weight: 400; letter-spacing: -0.01em; }  /* I-106: was 36/44 */
+.title .cont { color: var(--md-primary); }
+
+/* ======================================================================== SetScape: sign-in landing */
+html:has(.gate:not([hidden])) { background: var(--md-page); }
+.gate { max-width: 640px; padding: 40px 20px 48px; font-family: var(--brand-font); font-size: 16px; line-height: 24px; letter-spacing: 0.01em; color: var(--md-on-surface); }
+.gate-brand { display: flex; align-items: center; gap: 14px; margin: 0 0 40px; }
+.bmark { width: 48px; height: 48px; flex: none; }
+.gate h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em; }
+.gate h1 .for { font-weight: 400; letter-spacing: 0; color: var(--md-on-surface-variant); }
+.gate .hero { margin: 0 0 12px; font-size: 45px; line-height: 52px; font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
+.gate .hero em { font-style: normal; color: var(--md-primary); }
+.gate .sub { margin: 0 0 32px; font-size: 18px; line-height: 28px; color: var(--md-on-surface-variant); }
+.gate a { color: var(--md-primary); }
+.gate .fine { margin-top: 32px; font-size: 14px; line-height: 20px; color: var(--md-on-surface-variant); }
+.gate .fine a { color: var(--md-on-surface-variant); }
+/* the four views, as a row of M3 assist chips */
+.gate .views { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; padding: 0; list-style: none; }
+.gate .views li { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 8px; border: 1px solid var(--md-outline-variant);
+  font-size: 14px; font-weight: 500; color: var(--md-on-surface-variant); background: var(--md-surface-container-lowest); }
+.gate .views li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--md-primary); }
+/* M3 filled button */
+button.primary { font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; height: 48px; min-height: 48px; padding: 0 28px 0 20px; border: 0; border-radius: 24px;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--md-primary); color: var(--md-on-primary); cursor: pointer; transition: box-shadow 200ms var(--ease), background 200ms var(--ease); }
+button.primary::before { content: ''; width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 17l5-5-5-5v3H3v4h7zM13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 17l5-5-5-5v3H3v4h7zM13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#retry::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z'/%3E%3C/svg%3E"); }
+button.primary:hover { opacity: 1; box-shadow: var(--elev-1); background: color-mix(in srgb, var(--md-on-primary) var(--sl-hover), var(--md-primary)); }
+button.primary:active { background: color-mix(in srgb, var(--md-on-primary) var(--sl-press), var(--md-primary)); box-shadow: none; }
+button.primary:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 3px; }
+.gate .msg { font-size: 16px; }
+#out-msg:not(:empty) { padding: 12px 16px; border-radius: 12px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+#error-text { padding: 12px 16px; border-radius: 12px; background: var(--md-error-container); color: var(--md-on-error-container); }
+
+/* loading: the mark's barbell, drawn without its tile, its plates rising left to right while the data loads, the
+   tallest in peach as in the mark (22 Dec: it was six rounded bars from the old ridge mark, the last in a dark brown) */
+.load-ridge { display: block; width: 90px; height: 72px; margin: 8px 0 24px; overflow: visible; }
+.load-ridge .lr-rod { fill: var(--md-outline-variant); }
+.load-ridge .lr-pl { fill: var(--md-primary); transform-box: fill-box; transform-origin: center; animation: lr-rise 1.6s var(--ease) infinite; }
+.load-ridge .lr-pl:nth-of-type(3) { animation-delay: .12s; }
+.load-ridge .lr-pl:nth-of-type(4) { animation-delay: .24s; }
+.load-ridge .lr-pk { fill: var(--brand-plate); animation-delay: .36s; }
+@keyframes lr-rise { 0%, 100% { transform: scaleY(.3); opacity: .45; } 40%, 60% { transform: scaleY(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .load-ridge .lr-pl { animation: none; } }
+/* M3 linear progress indicator: active track, a gap, the inactive track and a stop dot */
+progress { width: 100%; height: 4px; border-radius: 2px; background: var(--md-secondary-container); }
+progress::-webkit-progress-bar { background: var(--md-secondary-container); border-radius: 2px; }
+progress::-webkit-progress-value { background: var(--md-primary); border-radius: 2px; transition: width 300ms var(--ease); }
+progress::-moz-progress-bar { background: var(--md-primary); border-radius: 2px; }
+
+/* ======================================================================== SetScape: account bar under the app */
+.account { max-width: 1320px; padding: 8px 32px 32px; font-family: var(--brand-font); font-size: 12px; letter-spacing: 0.03em; color: var(--md-on-surface-variant); }
+.account a, .account button { color: var(--md-on-surface-variant); }
+.account button:hover, .account a:hover { color: var(--md-primary); }
+
+/* ======================================================================== SetScape: demo mode */
+/* the error screen's second action: an M3 outlined button beside "Try again" */
+.gate .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.gate a.outlined { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border: 1px solid var(--md-outline); border-radius: 24px;
+  font-size: 15px; font-weight: 600; letter-spacing: 0.01em; color: var(--md-primary); text-decoration: none; transition: background 200ms var(--ease); }
+.gate a.outlined:hover { background: color-mix(in srgb, var(--md-primary) var(--sl-hover), transparent); }
+.gate a.outlined:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 3px; }
+/* "Sample data" chip by the name: peach (tertiary) so it never reads as a data colour */
+.demo-chip { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 8px;
+  background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+/* the chip is a button that opens the sample lifters menu (I-40) */
+button.demo-chip { gap: 4px; border: 0; font-family: inherit; cursor: pointer; transition: background 200ms var(--ease); }
+button.demo-chip:hover { background: color-mix(in srgb, var(--md-on-tertiary-container) var(--sl-hover), var(--md-tertiary-container)); }
+button.demo-chip:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+.demo-chip .caret { font-size: 11px; }
+/* dark: the tertiary container is a muddy brown there (owner, 18 Dec), so the chip is a light peach outline on a faint peach tint */
+[data-theme="dark"] .demo-chip { background: color-mix(in srgb, var(--md-tertiary) 14%, transparent); color: var(--md-tertiary); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-tertiary) 55%, transparent); }
+[data-theme="dark"] button.demo-chip:hover { background: color-mix(in srgb, var(--md-tertiary) 24%, transparent); }
+.demo-menu { min-width: 240px; }
+.demo-menu .menu-h { margin: 4px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.03em; color: var(--md-on-surface-variant); }
+.demo-menu .mi .p-name { font-weight: 600; }
+.demo-menu .mi .p-label { color: var(--md-on-surface-variant); }
+.demo-menu .mi[aria-checked="true"] .p-label { color: inherit; }
+.demo-menu .leave-mi { margin-top: 8px; border-top: 1px solid var(--md-outline-variant); color: var(--md-primary); font-weight: 600; }
+.account.demo { font-size: 13px; }
+.account.demo button { font-weight: 600; color: var(--md-primary); }
+
+@media (max-width: 767px) {
+  .hdr { padding-bottom: 12px; }
+  .hdr .title { margin-top: 14px; }
+  svg.mark { width: 36px; height: 36px; }
+  .wordmark { font-size: 19px; line-height: 24px; }
+  .title { font-size: 26px; line-height: 32px; }
+  .hdr .sub { font-size: 13px; line-height: 18px; }
+  .gate { padding: 24px 16px 40px; }
+  .gate-brand { margin-bottom: 28px; }
+  .gate .hero { font-size: 34px; line-height: 40px; }
+  .gate .sub { font-size: 16px; line-height: 24px; margin-bottom: 24px; }
+  button.primary { width: 100%; justify-content: center; }
+  .account { padding: 8px 16px 24px; }
+  /* footer (owner, 18 Dec: one item a line ran to many lines): the short items (sign-in, links) share a row with
+     gaps instead of " · ", so no separator dangles at a line end (I-49); the two sentences take a row each */
+  .account, .account.demo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; text-align: left; font-size: 12px; }
+  .account .sep { display: none; }
+  .account > * { margin: 0; }
+  .account.demo > span:first-child, .account .indep { flex-basis: 100%; }
+  .account .indep { order: 9; }
+  .foot { text-align: left; padding: 8px 16px 0; }
+}
+
+/* ======================================================================== SetScape: settings and welcome screens */
+/* header: Settings sits beside the theme button */
+.hdr .hdr-acts { grid-area: theme; display: flex; align-items: center; gap: 0; }
+/* range row: "More ▾" opens an M3 menu (app.js rangeMore) */
+.more-wrap { position: relative; display: inline-flex; }
+.range-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 180px; padding: 8px 0; border-radius: 4px;
+  background: var(--md-surface-container); box-shadow: var(--elev-2, 0 2px 6px rgba(0,0,0,.25)); display: flex; flex-direction: column; }
+.range-menu[hidden] { display: none; }
+.range-menu .mi { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px 0 12px; border: 0; background: transparent; font: inherit; font-size: 14px;
+  color: var(--md-on-surface); text-align: left; cursor: pointer; white-space: nowrap; }
+.range-menu .mi::before { content: ''; width: 18px; height: 18px; flex: none; }
+.range-menu .mi[aria-checked="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.range-menu .mi[aria-checked="true"]::before { background: currentColor; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+.range-menu .mi:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.range-menu .mi:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+.range-menu.end { left: auto; right: 0; }
+
+/* the shared form (js/settings-ui.js): one card per block, M3 filter chips for choices */
+.settings-form { display: grid; gap: 16px; margin: 8px 0 0; }
+.set-block { margin: 0; padding: 16px 20px 20px; border: 0; border-radius: 20px; background: var(--md-surface-container-lowest); min-width: 0; }
+[data-theme="dark"] .set-block { background: var(--md-surface-container-low); }
+.settings-sheet .set-block { background: var(--md-surface-container-low); }
+[data-theme="dark"] .settings-sheet .set-block { background: var(--md-surface-container); }
+.set-block legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--md-on-surface); }
+.set-block legend + * { clear: both; }
+.set-lbl { margin: 16px 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0.01em; color: var(--md-on-surface); }
+.set-note { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--md-on-surface-variant); }
+.set-hint { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 20px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+/* compact chips so Off + 1–7 fit one row on a 375px phone: no check mark (filled vs outlined marks the choice) */
+.settings-form .seg { gap: 4px; }
+.settings-form .seg .pill, .settings-form .seg .pill[aria-pressed="true"] { min-width: 32px; padding: 0 8px; justify-content: center; }
+.settings-form .pill[aria-pressed="true"]::before { display: none; }
+.settings-form .pill:disabled { opacity: 0.38; cursor: default; background: transparent; }
+.set-check { display: flex; align-items: flex-start; gap: 12px; margin: 18px 0 0; cursor: pointer; font-size: 14px; line-height: 20px; }
+.set-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--md-primary); }
+.set-check b { display: block; font-weight: 600; color: var(--md-on-surface); }
+.set-custom { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--md-on-surface); }
+.set-date { height: 40px; padding: 0 10px; border: 1px solid var(--md-outline); border-radius: 8px; font: inherit; font-size: 16px;
+  background: transparent; color: var(--md-on-surface); color-scheme: light; }
+[data-theme="dark"] .set-date { color-scheme: dark; }
+.set-date:focus { outline: 2px solid var(--md-primary); outline-offset: 0; border-color: transparent; }
+/* gap warnings: three ticks in a row */
+.set-gaps { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 0; }
+.set-gaps .set-check { margin: 0; align-items: center; min-height: 40px; }
+.set-num { width: 72px; height: 40px; padding: 0 10px; border: 1px solid var(--md-outline); border-radius: 8px; font: inherit; font-size: 16px;
+  background: transparent; color: var(--md-on-surface); }
+.set-num:focus { outline: 2px solid var(--md-primary); outline-offset: 0; border-color: transparent; }
+/* buttons: filled (primary) and outlined, without the sign-in arrow the gate's Connect button has */
+.setup button.primary::before, .settings-sheet button.primary::before { display: none; }
+.setup button.primary, .settings-sheet button.primary { padding: 0 28px; justify-content: center; }
+button.outlined { font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; height: 48px; padding: 0 24px; border: 1px solid var(--md-outline); border-radius: 24px;
+  background: transparent; color: var(--md-primary); cursor: pointer; transition: background 200ms var(--ease); }
+button.outlined:hover { background: color-mix(in srgb, var(--md-primary) var(--sl-hover), transparent); }
+button.outlined:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 3px; }
+.set-actions, .setup .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 0; }
+.set-more { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0 0; }
+.set-more .linkbtn { font-size: 14px; }
+.settings-sheet { max-width: 640px; }
+/* owner (21 Dec): the panel is a fixed-height card. The title and the Save bar stay put and only the options
+   scroll between them, so Save is always in view and nothing floats over the page. The bar says when something
+   changed. */
+.settings-sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); }
+.settings-sheet .sheet-hdr { flex: none; padding: 24px 24px 12px; }
+.settings-sheet .set-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 24px; }
+.settings-sheet .set-bar { flex: none; margin: 0; padding: 14px 24px; background: var(--bg); border-top: 1px solid var(--md-outline-variant); }
+.settings-sheet .set-status { flex: 1 1 auto; color: var(--md-on-surface-variant); font-size: var(--t-label, 13px); }
+.settings-sheet .set-bar.dirty .set-status { color: var(--md-primary); font-weight: 700; }
+.settings-sheet .set-bar button:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 767px) {
+  .settings-sheet { height: 100vh; height: 100dvh; max-height: none; min-height: 0; }
+  .settings-sheet .sheet-hdr { padding: 16px 16px 8px; }
+  .settings-sheet .set-scroll { padding: 4px 16px 16px; }
+  .settings-sheet .set-bar { gap: 8px 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .settings-sheet .set-status { flex-basis: 100%; }
+  .settings-sheet .set-bar button { flex: 1 1 0; min-width: 0; width: auto; }
+  .settings-sheet .set-bar .linkbtn { flex-basis: 100%; }
+}
+.settings-sheet h2:focus { outline: none; }
+.settings-sheet .set-scroll > .set-note { margin-top: 8px; font-size: 13px; }
+
+/* welcome screens: in the sign-in gate, above a slim progress line while the workouts load */
+.gate.setup-on .hero, .gate.setup-on > .sub, .gate.setup-on .views, .gate.setup-on .load-ridge, .gate.setup-on #gate-load .fine { display: none; }
+.gate.setup-on .gate-brand { margin-bottom: 24px; }
+.gate.setup-on #gate-load { margin-top: 24px; }
+.gate.setup-on #load-text { font-size: 14px; color: var(--md-on-surface-variant); margin: 0 0 8px; }
+.setup h2 { margin: 0 0 12px; font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
+.setup h2:focus { outline: none; }
+.setup > p { margin: 0 0 12px; }
+/* the step's own heading names the card, so its legend is for screen readers only */
+.setup .set-block legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.setup-step { margin: 0 0 4px !important; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--md-primary); }
+.setup .actions { margin: 24px 0 12px; }  /* room before the line under the buttons */
+
+@media (max-width: 767px) {
+  .set-block { padding: 14px 16px 16px; }
+  .setup h2 { font-size: 26px; line-height: 32px; }
+  .setup .actions button, .set-actions button { flex: 1 1 auto; }
+  .hdr .hdr-acts .theme-btn { width: 44px; height: 44px; }
+}
+/* narrow phones: the demo chip reads "Sample ▾" so it stays on the name's line beside the Settings and theme
+   buttons (I-117; it used to wrap under the name) */
+@media (max-width: 480px) {
+  .demo-chip .chip-more { display: none; }
+  .hdr .brand .demo-chip { padding: 0 8px; }
+  /* with the chip there, the row is tightened to fit 375px: smaller gaps, mark and wordmark */
+  .hdr:has(.demo-chip) { column-gap: 8px; }
+  .hdr .brand:has(.demo-chip) { gap: 8px; }
+  .hdr .brand:has(.demo-chip) > svg { width: 32px; height: 32px; }
+  .hdr .brand:has(.demo-chip) .wordmark { font-size: 16px; }
+  .legend { column-gap: 12px; }  /* so the weekly-target key fits one line in an Overview card (owner, 18 Dec) */
+}
+/* phones narrower than 375px: even "Sample ▾" doesn't fit, so the chip drops to its own line under the name */
+@media (max-width: 370px) {
+  .hdr .brand { flex-wrap: wrap; row-gap: 6px; }
+  .hdr .brand .demo-chip { margin-left: 40px; }
+}
+
+/* Overview: the panel's top padding is 8px because other views start with a heading that brings its own
+   space. The Overview starts with its cards, so they get the rest here: the same gap above them as at the
+   sides and below (28px desktop; 4px phone, where the grid reaches 4px into the panel's 8px side padding). */
+.view > .grid2:first-child { margin-top: 20px; }
+@media (max-width: 767px) { .view > .grid2:first-child { margin-top: 0; } .view > .grid2:first-child:last-child { margin-bottom: -12px; } }
+
+/* ladder sort controls (I-36): Material outlined select */
+.ladder-sort { color: var(--md-on-surface-variant); font-size: 14px; }
+.ladder-sort .sort-sel { height: 32px; border: 1px solid var(--md-outline); border-radius: 8px; background: var(--md-surface); color: var(--md-on-surface); padding: 0 8px; }
+.ladder tr.ladder-gap .linkish { color: var(--md-primary); }
+.ladder th .sort-ind { color: var(--md-primary); }
+table.pr-hist .pr-more { color: var(--md-primary); }
+
+/* phones: a segmented control with three choices (the Strength measure, I-67) is wider than the screen beside
+   its label, and the clipped last button couldn't be tapped (I-69). Label above, buttons share the full width
+   and may wrap to two lines. */
+@media (max-width: 767px) {
+  .ctl:has(.segc > button:nth-child(3)) { flex-direction: column; align-items: stretch; gap: 6px; }
+  .ctl .segc:has(> button:nth-child(3)) { display: flex; width: 100%; }
+  .segc:has(> button:nth-child(3)) button { flex: 1 1 0; justify-content: center; white-space: normal; text-align: center;
+    height: auto; min-height: 44px; line-height: 18px; padding: 4px 8px; }
+  .segc:has(> button:nth-child(3)) button[aria-checked="true"] { padding-left: 6px; }
+}
+.note .note-more { color: var(--md-primary); }
+.bests-find { height: 40px; border: 1px solid var(--md-outline); border-radius: 8px; background: var(--md-surface); color: var(--md-on-surface); }
+.bests-sub { font-weight: 500; color: var(--md-on-surface); }
+@media (max-width: 767px) { table.pr-table thead tr:not(.grp) th:first-child { background: none; } }
+.grp-tog[aria-pressed="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
+.grp-name { font-weight: 500; color: var(--md-on-surface); }
+.grp-btn:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.grp-sum b { font-weight: 500; }
+
+/* I-106: slim tab bar, brand look */
+.mini-tabs { background: color-mix(in srgb, var(--md-page) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 0; box-shadow: var(--elev-1); }
+.mini-tabs .mt { color: var(--md-on-surface-variant); font-weight: 500; }
+.mini-tabs .mt:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.mini-tabs .mt[aria-current] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-weight: 700; }
+.mini-tabs .mt[aria-current] .ticon { color: var(--md-on-secondary-container); }
+@media (max-width: 767px) {
+  /* the KPI tiles: one row that swipes sideways, instead of two rows (charts start sooner) */
+  .kpis { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin-right: -12px; padding-right: 12px; row-gap: 6px; }
+  .kpis::-webkit-scrollbar { display: none; }
+  /* fades on whichever edge has more tiles past it, as the tabs do (owner) */
+  .kpis { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  .kpis.more-l { --fl: 32px; }
+  .kpis.more-r { --fr: 40px; }
+  .kpis > .kpi, .kpis > .kpi:nth-child(4), .kpis > .kpi:nth-child(5) { grid-column: auto; grid-row: 1; scroll-snap-align: start; }
+  .hdr .title { margin-top: 10px; }
+  .title { font-size: 22px; line-height: 28px; }
+  html:not([data-view="overview"]) .hdr .sub { display: none; }
+  /* the week-so-far chip flows as one sentence (it was three stacked lines) */
+  .pchip { flex-wrap: wrap; column-gap: 6px; row-gap: 0; padding: 6px 10px; }
+  .pchip .pk { min-width: 0; }
+  .pchip .pn { flex-basis: auto; margin-left: 0; }
+}
+
+/* ── I-110: one type scale for the dashboard ──────────────────────────────────────────────────────────────
+   Six sizes, each with one job (the landing, setup and consent pages keep their own larger scale):
+   11 chart ticks · 12 labels, legends, notes · 14 body, tables, controls · 16 lead text (the takeaway)
+   22 section titles and secondary numbers · 30 page title and headline numbers.
+   Units beside a number ("kg", "wks") are 14 beside a 30 and 12 beside a 22. Weights: 400, 500, 600 on pills and
+   buttons, 700 for emphasis. */
+:root { --t-tick: 11px; --t-label: 12px; --t-body: 14px; --t-lead: 16px; --t-title: 22px; --t-display: 30px; }
+.demo-chip, .grp-sum, .body-key, .ladder-hint .lbl-short { font-size: var(--t-label); }
+.ladder .when, .hdr .sub, .ov-split .sp-row { font-size: var(--t-body); }
+.takeaway { font-size: var(--t-lead); line-height: 24px; }
+.cs-item .big { font-size: var(--t-display); }
+.ov-stats .big, .sheet h2, .sheet .kpi .big, .kpis.ex-kpis .kpi .big { font-size: var(--t-title); line-height: 28px; }
+.unit { font-size: var(--t-body); }
+.ladder .unit, .ov-stats .unit, .sheet .unit, .kpis.ex-kpis .unit, .tip .unit, ul.baselines .unit { font-size: var(--t-label); }
+th b { font-weight: 700; }
+@media (max-width: 767px) {
+  .hdr .sub { font-size: var(--t-body); line-height: 20px; }
+  .ov-split .sp-row { font-size: var(--t-body); }
+  .takeaway { font-size: var(--t-lead); line-height: 24px; }
+  .kpi .big, .cs-item .big { font-size: var(--t-title); line-height: 28px; }
+  .unit { font-size: var(--t-label); }
+}
+
+/* I-108: pace chart focus labels are keyboard-focusable and light up their workouts */
+.pace-lab { cursor: default; outline: none; }
+.pace-lab:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; border-radius: 4px; }  /* release QA: a ring, as everywhere else */
+.pace-lab:focus-visible text { text-decoration: underline; }
+
+/* I-109: the body map's change view, diverging teal (more) / coral (fewer) around a pale grey */
+:root { --chg-up2: var(--good); --chg-up1: color-mix(in srgb, var(--good) 42%, var(--bg)); --chg-0: color-mix(in srgb, var(--text-muted) 48%, var(--bg));
+  --chg-dn1: color-mix(in srgb, var(--bad) 45%, var(--bg)); --chg-dn2: var(--bad); }
+@media (max-width: 767px) {
+  /* the exercise detail and workout sheet tiles stay 2 × 2, not the swiping strip above (they hold
+     comparison text that needs the width; I-71, regressed by the strip rule, fixed 20 Dec) */
+  .kpis.ex-kpis, .sheet .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; margin-right: 0; padding-right: 0; row-gap: 8px; -webkit-mask-image: none; mask-image: none; }
+  .kpis.ex-kpis > .kpi, .sheet .kpis > .kpi { grid-row: auto; grid-column: auto; }
+}
+@media (max-width: 767px) {
+  .kpis.ex-kpis .kpi .lbl, .kpis.ex-kpis .kpi-head > span:first-child, .sheet .kpis .kpi .lbl, .sheet .kpis .kpi-head > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; }
+}
+
+/* Owner (20 Dec): one compact style for the in-chart choices on every tab (Strength measure, Balance Show and
+   Measure, Effort Measure) and the on/off switch: 32px tall (36 on phones), no tick, the choice filled. They were
+   40px M3 segmented buttons with a tick, which looked big beside the charts they steer. */
+.segc { border-radius: 16px; }
+.segc button { min-height: 32px; height: 32px; padding: 0 14px; font-size: var(--t-body); gap: 0; }
+.segc button[aria-checked="true"] { padding-left: 14px; }
+.segc button[aria-checked="true"]::before { display: none; }
+.ctl-lbl { font-size: var(--t-label); }
+.toggle { gap: 10px; min-height: 32px; font-size: var(--t-body); }
+/* the knob is centred in the track's inner 34 x 18 box (the 1px border is inside the 36 x 20 track): 10px off,
+   14px on, with an equal gap above, below and at the end */
+.toggle .track { width: 36px; height: 20px; border-radius: 10px; border-width: 1px; box-sizing: border-box; }
+.toggle .knob { top: 4px; left: 4px; width: 10px; height: 10px; }
+.toggle[aria-checked="true"] .knob { top: 2px; left: 18px; width: 14px; height: 14px; }
+@media (max-width: 767px) {
+  .segc button { min-height: 36px; height: 36px; padding: 0 12px; }
+  .segc button[aria-checked="true"] { padding-left: 12px; }
+  .toggle { min-height: 36px; }
+  /* KPI tiles: all one width in the swiping row (owner), wide enough for the longest label with its pill
+     ("Avg duration  +12 min"), so none is cut off */
+  .kpis { grid-auto-columns: 156px; }
+}
+
+/* Owner (20 Dec): spacing on Balance and the tight control rows.
+   A tight control row (Show, Measure) keeps 12px below it, so the key under it doesn't sit against it. */
+.ctl-bar.tight { margin: 8px 0 12px; }
+/* Balance's first titles sit inside its two-column row, so they take the first-title space too (24, was 48) */
+.view > .bal-top:first-child > section > .ctitle:first-child, .view > .note:first-child + .bal-top > section > .ctitle:first-child { margin-top: var(--sp-3); }
+@media (max-width: 767px) {
+  /* a control's label stays beside it, not pushed to the far edge */
+  .ctl { justify-content: flex-start; gap: 12px; }
+  .view > .bal-top:first-child > section + section > .ctitle:first-child, .view > .note:first-child + .bal-top > section + section > .ctitle:first-child { margin-top: calc(var(--sp-5) - 8px); }  /* the row adds an 8px gap */
+}
+
+/* Owner (20 Dec): the filter summary as two dropdown chips (range, focus) and the dates after them, so it reads
+   as something to change; the focus chip fills in while a focus is picked. */
+.fsum { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 10px; min-height: 48px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 12px; border: 1px solid var(--md-outline); border-radius: 8px;
+  background: none; font: inherit; font-size: var(--t-body); font-weight: 500; color: var(--md-on-surface); cursor: pointer; white-space: nowrap; }
+.fchip:hover { background: color-mix(in srgb, var(--md-on-surface) 6%, transparent); }
+.fchip:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+.fchip .fc-car { font-size: 10px; color: var(--md-on-surface-variant); }
+.fchip.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
+.fchip.on .fc-car { color: inherit; }
+@media (max-width: 767px) {
+  .fsum { padding: 8px 0; min-height: 0; }
+  /* this week's status: a full-width line under the chips, not a centred box */
+  .filters.collapsed .period { justify-content: flex-start; padding-bottom: 10px; }
+  .pchip { box-sizing: border-box; width: 100%; justify-content: flex-start; padding: 6px 12px; }
+}
+
+/* Owner (20 Dec): each filter chip opens its own menu. The range chip carries its dates; the menus list each
+   choice with its dates or workout count on the right, and the range menu says what it's compared with. */
+.fchip b { font-weight: 500; }
+.fchip .fc-sub { font-weight: 400; color: var(--md-on-surface-variant); }
+.fchip.on .fc-sub { color: inherit; }
+.fsum .more-wrap { position: relative; }
+.fsum .custom { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-body); }
+.fsum .custom input { height: 32px; box-sizing: border-box; padding: 0 8px; font: inherit; }
+.fmenu { min-width: 260px; }
+.fmenu .mi { width: 100%; }
+.fmenu .mi-t { flex: 1 1 auto; text-align: left; }
+.fmenu .mi-s { flex: none; font-size: var(--t-label); color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
+.fmenu .mi[aria-checked="true"] .mi-s { color: inherit; }
+.fmenu .mi-foot { margin-top: 4px; padding: 10px 16px 4px; border-top: 1px solid var(--md-outline-variant); font-size: var(--t-label); color: var(--md-on-surface-variant); }
+.fmenu { width: max-content; max-width: min(360px, calc(100vw - 32px)); }
+@media (max-width: 767px) {
+  .fmenu { min-width: min(300px, calc(100vw - 48px)); }
+  .fsum .custom { flex-basis: 100%; }
+  .fsum .custom input { flex: 1 1 0; min-width: 0; height: 40px; }
+}
+/* "Things to look for" (I-13): the demo's story, one beat at a time, in a bar fixed to the foot of the screen.
+   z-index under the chip menus (30), so an open menu is never hidden behind it; nothing else overlaps it.
+   Peach accent like the Sample data chip: it belongs to the demo, not the data. */
+.tour { position: fixed; z-index: 28; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(640px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 16px 12px 20px; border-radius: 16px;
+  background: var(--md-surface-container-high); color: var(--md-on-surface); box-shadow: var(--elev-3), inset 4px 0 0 var(--md-tertiary); }
+.tour[hidden] { display: none; }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-kicker { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.03em; color: var(--md-on-surface-variant); }
+.tour-x { width: 32px; height: 32px; margin: -6px -8px -6px 0; border: 0; border-radius: 50%; background: none; color: var(--md-on-surface-variant);
+  font: 22px/1 var(--brand-font); cursor: pointer; }
+.tour-x:hover { background: color-mix(in srgb, var(--md-on-surface) var(--sl-hover), transparent); }
+.tour-text { margin: 4px 0 10px; font-size: var(--t-body); line-height: 20px; }
+.tour-acts { display: flex; justify-content: flex-end; gap: 8px; }
+.tour-btn { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--md-outline); background: none; color: var(--md-primary);
+  font: 600 var(--t-body) var(--brand-font); letter-spacing: 0.01em; cursor: pointer; }
+.tour-btn.filled { border-color: var(--md-primary); background: var(--md-primary); color: var(--md-on-primary); }
+.tour-btn:hover { background: color-mix(in srgb, var(--md-primary) var(--sl-hover), transparent); }
+.tour-btn.filled:hover { background: color-mix(in srgb, var(--md-on-primary) var(--sl-hover), var(--md-primary)); }
+.tour-btn:focus-visible, .tour-x:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+/* the chart a beat points to: its heading gets a peach outline that stays until the page is redrawn */
+.tour-hit { outline: 2px solid var(--md-tertiary); outline-offset: 4px; border-radius: 6px; animation: tour-hit 1.2s var(--ease) 2; }
+@keyframes tour-hit { 50% { outline-offset: 8px; } }
+@media (prefers-reduced-motion: reduce) { .tour-hit { animation: none; } }
+/* keep the end of the page and the back-to-top button clear of the bar */
+.has-tour body { padding-bottom: calc(var(--tour-h, 120px) + 24px); }
+.has-tour .to-top { bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--tour-h, 120px) + 12px); }
+@media (max-width: 600px) {
+  /* one row for the counter, the buttons and Close, then the text: the bar stays short over the charts */
+  .tour { width: calc(100vw - 16px); bottom: max(8px, env(safe-area-inset-bottom)); padding: 8px 12px 10px 16px;
+    display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "kick acts x" "text text text"; align-items: center; column-gap: 4px; }
+  .tour-head { display: contents; }
+  .tour-kicker { grid-area: kick; white-space: nowrap; }
+  .tour-k-long { display: none; }
+  .tour-x { grid-area: x; margin: 0 -6px 0 0; }
+  .tour-acts { grid-area: acts; gap: 6px; }
+  .tour-btn { height: 32px; padding: 0 12px; }
+  .tour-text { grid-area: text; margin: 6px 0 0; }
+}

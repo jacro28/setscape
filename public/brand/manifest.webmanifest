@@ -1,0 +1,11 @@
+{
+  "name": "SetScape for Hevy",
+  "short_name": "SetScape",
+  "description": "The landscape of your sets: charts of your strength, consistency, balance and effort from your Hevy workouts.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101414",
+  "theme_color": "#00696F",
+  "icons": [{ "src": "/brand/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

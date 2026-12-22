@@ -1,0 +1,12 @@
+{
+  "name": "setscape",
+  "private": true,
+  "type": "module",
+  "description": "SetScape for Hevy: charts of your own Hevy workouts, in your browser.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}

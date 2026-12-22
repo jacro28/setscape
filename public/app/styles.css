@@ -1,0 +1,775 @@
+/* Hevy Training Explorer — tokens from design.md §3 */
+/* Spacing scale (14 Dec 2026): sp-1 inside a block, sp-2 between a chart and its neighbours, sp-3/sp-4 column
+   gaps and chart titles, sp-5 between sections. */
+:root { --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px; --sp-5: 48px; }
+:root, [data-theme="light"] {
+  --bg: #ffffff; --bg-band: #f5f5f5; --highlight: #fdfcdc;
+  --text: #2b2b2b; --text-muted: #4f5a5e; --rule: #e3e6e8;
+  --good: #0081a7; --good-text: #006b8a;
+  --bad: #f07167; --bad-text: #b3443a;
+  --neutral: #fed9b7; --context: #c9d3d6;
+  --warm-row: rgba(254, 217, 183, 0.38);
+  --body: #eceff0; --body-line: #c9d3d6;
+  --icon-fig: #4a5559; --icon-eq: #dde3e5; --icon-eq-line: #9aa7ad;
+  --ramp-1: #7fc0d3; --ramp-2: #0081a7; --ramp-3: #00546d;
+  --secondary: #7fc0d3;
+  --on-good: #ffffff;
+  --ramp-1-text: #2b2b2b; --ramp-2-text: #ffffff; --ramp-3-text: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #0f1c22; --bg-band: #16262d; --highlight: #1d343d;
+  --text: #fdfcdc; --text-muted: #b0bcc1; --rule: #26393f;
+  --good: #00afb9; --good-text: #00afb9;
+  --bad: #f07167; --bad-text: #f07167;
+  --neutral: #fed9b7; --context: #3a4f57;
+  --warm-row: rgba(254, 217, 183, 0.12);
+  --body: #1c2f36; --body-line: #3a4f57;
+  --icon-fig: #c3cdd1; --icon-eq: #2a3f47; --icon-eq-line: #6f8188;
+  --ramp-1: #00808a; --ramp-2: #00afb9; --ramp-3: #a6eef2;
+  --secondary: #16757e;
+  --on-good: #0f1c22;
+  --ramp-1-text: #fdfcdc; --ramp-2-text: #0f1c22; --ramp-3-text: #0f1c22;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+body {
+  font-family: Arial, Helvetica, system-ui, sans-serif;
+  font-size: 13px; line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+
+#app { max-width: 1320px; margin: 0 auto; padding: 16px 20px 12px; }
+
+/* ---------- header ---------- */
+.hdr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: end; padding-bottom: 14px; }
+.hdr .mark { grid-row: 1 / span 2; align-self: center; }
+.hdr .title { grid-column: 2; }
+.hdr .theme-btn { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.hdr .sub { grid-column: 2; grid-row: 2; align-self: start; }
+.mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--good); color: var(--on-good); }
+.mark svg { width: 28px; height: 28px; }
+.title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; text-wrap: balance; }
+.title .cont { font-weight: 400; color: var(--text-muted); }
+.sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+.pill {
+  border: 1px solid var(--rule); background: var(--bg); border-radius: 999px;
+  padding: 6px 14px; min-height: 32px; cursor: pointer; white-space: nowrap;
+  font-size: 12px; color: var(--text-muted);
+}
+.pill:hover { background: var(--highlight); color: var(--text); }
+.pill[aria-selected="true"], .pill[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+/* theme: one icon button, showing the theme a click switches to */
+.theme-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--rule); border-radius: 50%; background: var(--bg); color: var(--text-muted); cursor: pointer; transition: background 150ms, color 150ms; }
+.theme-btn:hover { background: var(--bg-band); color: var(--text); }
+
+/* view controls: a labelled segmented choice and a labelled on/off switch (Balance, Effort) */
+.ctl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin: 12px 0 0; }
+.ctl-bar.tight { margin: 6px 0 2px; }
+.ctl { display: flex; align-items: center; gap: 10px; }
+.ctl-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.segc { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--bg-band); border: 1px solid var(--rule); }
+.segc button { border: 0; background: none; border-radius: 7px; padding: 5px 14px; min-height: 30px; cursor: pointer; white-space: nowrap;
+  font-size: 12px; color: var(--text-muted); transition: background 150ms, color 150ms; }
+.segc button:hover { color: var(--text); }
+.segc button[aria-checked="true"] { background: var(--bg); color: var(--text); font-weight: 700; box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(0,0,0,0.12); }
+.toggle { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 0; min-height: 32px; cursor: pointer; text-align: left; font-size: 13px; color: var(--text); }
+.toggle .track { flex: none; width: 36px; height: 20px; border-radius: 999px; background: var(--context); position: relative; transition: background 150ms; }
+.toggle .knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: left 150ms; }
+.toggle[aria-checked="true"] .track { background: var(--good); }
+.toggle[aria-checked="true"] .knob { left: 18px; }
+.tg-note { margin-left: 6px; font-size: 12px; color: var(--text-muted); }
+
+/* ---------- filter bar (always visible, above the tabs) ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 10px 32px; align-items: flex-end; background: var(--bg-band); border-radius: 10px; padding: 12px 16px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.custom { display: inline-flex; gap: 4px; align-items: center; color: var(--text-muted); }
+.custom:empty { display: none; }
+.custom input[type="date"] { border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; background: var(--bg); min-height: 32px; }
+.period { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.pitem { display: inline-flex; gap: 6px; align-items: baseline; }
+.pk { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.pn, .pmuted { color: var(--text-muted); }
+.pchip { padding: 2px 10px; border: 1px dashed var(--text-muted); border-radius: 8px; }  /* I-34: dashed, like the "so far" marks */
+.fsum { display: flex; flex: 0 1 auto; align-items: center; gap: 16px; min-height: 40px; background: none; border: 0; padding: 0;
+  color: var(--text); text-align: left; cursor: pointer; font: inherit; font-size: 14px; }
+/* folded (the default): the summary and the this-week chip on one line */
+.filters.collapsed { align-items: center; }
+.filters.collapsed .period { flex-basis: auto; margin-left: auto; border-top: 0; padding: 0; }
+.kpi-note { grid-column: 1 / -1; font-size: 12px; color: var(--text-muted); }
+.kpi-note:empty { display: none; }
+.kpi-note .pip { margin: 0 4px 0 0; }
+.kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.kpi-head > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpi-head .kpi-pip { margin: 0; flex: none; letter-spacing: 0; text-transform: none; }
+.kpi-head .l-short { display: none; }
+/* solid, in the charts' own mark colours (a pale tint read as the selected tab or a filter) */
+.kpi-pip.up { color: var(--on-good, #fff); background: var(--good); border-color: var(--good); font-weight: 600; }
+.kpi-pip.down { color: #3A0B08; background: var(--bad); border-color: var(--bad); font-weight: 600; }
+.ctitle.has-icon { display: flex; align-items: center; gap: 10px; }
+.ct-icon { flex: none; display: inline-flex; color: var(--text-muted); }
+.ct-icon svg { width: 22px; height: 22px; }
+.takeaway.folded { max-height: 3.1em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.tk-more { margin: 2px 0 0; font-size: 13px; }
+td.hirep { color: var(--text-muted); }
+
+/* ---------- view tabs: icon + name + the question it answers ---------- */
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.tab { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--bg); color: var(--text); cursor: pointer;
+  border: 1px solid var(--rule); border-radius: 10px; padding: 9px 12px; min-height: 58px; position: relative; transition: background 150ms, border-color 150ms; }
+.tab:hover { background: var(--bg-band); border-color: var(--text-muted); }
+.ticon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; background: var(--bg-band); color: var(--text-muted); transition: background 150ms, color 150ms; }
+.ttxt { display: flex; flex-direction: column; min-width: 0; }
+.tlbl { font-size: 14px; font-weight: 700; }
+.tq { font-size: 11px; color: var(--text-muted); line-height: 1.25; }
+.tab[aria-selected="true"], .tab[aria-selected="true"]:hover { border-color: var(--good); background: var(--bg); }
+.tab[aria-selected="true"]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--good); }
+.tab[aria-selected="true"] .ticon { background: var(--good); color: var(--on-good); }
+
+/* ---------- KPIs ---------- */
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1) var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--rule); }
+.kpi .lbl, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.kpi .big { font-size: 32px; font-weight: 300; line-height: 1.1; margin: 2px 0; }
+.unit { font-size: 60%; color: var(--text-muted); margin-left: 2px; letter-spacing: 0.02em; }
+.delta { font-size: 12px; color: var(--text-muted); }
+.delta.up { color: var(--good-text); } .delta.down { color: var(--bad-text); }
+.delta .vs { color: var(--text-muted); }
+
+.takeaway { margin: var(--sp-2) 0 var(--sp-1); padding: 10px 14px; background: var(--bg-band); border-left: 3px solid var(--good); font-size: 14px; }
+.takeaway b { font-weight: 700; }
+/* I-105: a bold name in the takeaway is linked to its marks: hover, focus or tap fades the rest */
+.takeaway b.tk-link { cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--text-muted); text-decoration-thickness: 1px; text-underline-offset: 3px; border-radius: 2px; }
+.takeaway b.tk-link:hover, .takeaway b.tk-link:focus-visible { text-decoration-style: solid; text-decoration-color: currentColor; }
+.view [data-hl] { transition: opacity 0.15s; }
+.view.hl-on [data-hl]:not(.hl) { opacity: 0.22; }
+.view.hl-on path.hl[data-hl] { stroke: var(--text); stroke-width: 1.4; }
+/* I-130: a crowded rest chart's faded dots come back to full when their focus is lit up */
+.view.hl-on .hl > .crowd { opacity: 1; }
+/* I-11: a muscle picked on the Balance body map; a hover elsewhere still lights its own marks */
+.view .pin-dim { opacity: 0.22; }
+.view.hl-on .pin-dim.hl { opacity: 1; }
+.view path.pin[data-hl] { stroke: var(--text); stroke-width: 1.4; }
+.pin-note .linkish { border: 0; background: none; padding: 0; color: var(--good-text); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.takeaway .tk-alert { display: block; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.takeaway .tk-alert::before { content: "\25CF"; color: var(--bad); margin-right: 6px; }
+.takeaway:has(.tk-alert) { border-left-color: var(--bad); }
+.body-key { margin-top: var(--sp-1); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; font-size: 13px; line-height: 1.4; color: var(--text); }  /* I-15 */
+.body-key .bk-k { color: var(--text-muted); }
+
+/* ---------- views ---------- */
+.view { padding: 8px 0 4px; }
+.ctitle { font-size: 16px; font-weight: 400; margin: var(--sp-4) 0 4px; }
+.view > .ctitle:first-child, .view > :first-child > .ctitle:first-child, .card > .ctitle:first-child { margin-top: var(--sp-3); }
+.ctitle b { font-weight: 700; }
+.legend { font-size: 12px; color: var(--text-muted); margin-bottom: var(--sp-1); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.legend .sq { display: inline-block; width: 10px; height: 10px; margin-right: 2px; vertical-align: -1px; }
+.note { font-size: 12px; color: var(--text-muted); margin: 4px 0 var(--sp-1); }
+.chart { width: 100%; }
+svg { display: block; overflow: visible; }
+svg text { fill: var(--text-muted); font-size: 11px; font-family: Arial, Helvetica, sans-serif; }
+svg text.rowhead { font-size: 12px; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:hover + .hover-ring, .hit:focus + .hover-ring { opacity: 1; }
+
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-1) var(--sp-4); }
+.grid-tod { display: grid; grid-template-columns: minmax(0, 1fr) 480px;  /* 480: full slot names and seven weekday columns (owner, 19 Dec) */ gap: var(--sp-1) var(--sp-4); }
+.card { padding: 4px 0 var(--sp-2); }
+.card .open { margin-top: 6px; }
+.linkbtn { background: none; border: 0; padding: 4px 0; color: var(--good-text); cursor: pointer; font-size: 12px; min-height: 28px; }
+.linkbtn:hover { text-decoration: underline; }
+
+/* ---------- ladder ---------- */
+.ladder { width: 100%; border-collapse: collapse; }
+.ladder th { font-weight: 400; font-size: 15px; text-align: center; padding: 6px 6px 2px; }
+.ladder th.left { text-align: left; }
+.ladder th .legend { justify-content: center; margin: 2px 0 4px; }
+.ladder td { padding: 6px; vertical-align: middle; }
+.ladder tbody tr { cursor: pointer; }
+.chev { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--good); color: var(--good-text); font-size: 12px; line-height: 1; background: var(--bg); transition: background 150ms, color 150ms; }
+.ladder tbody tr:hover .chev, .ladder tbody tr:focus-visible .chev, .ladder tbody tr.sel .chev { background: var(--good); color: var(--on-good); }
+.ladder-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 var(--sp-1); font-size: 13px; color: var(--good-text); }
+.ladder tbody tr.alt { background: var(--bg-band); }
+.ladder tbody tr.ex-expand, .ladder tbody tr.ex-expand:hover { background: none; cursor: default; }
+.ladder tr.ex-expand > td { padding: 0 0 6px; }
+.ex-detail { position: relative; }
+.ex-detail .ex-close { position: absolute; top: 6px; right: 6px; }
+.ladder tbody tr:hover, .ladder tbody tr.sel { background: var(--highlight); }
+.ex-name { font-weight: 700; font-size: 13px; }
+.ex-sub { color: var(--text-muted); font-size: 12px; }
+.ladder .big { font-size: 22px; font-weight: 300; }
+.ladder .num { text-align: right; white-space: nowrap; }
+/* value and chart columns sit centred under their centred headers (Dec 2026) */
+.ladder td.kv { text-align: center; white-space: nowrap; }
+.ladder td.col-trend svg, .ladder td.col-weight svg { margin: 0 auto; }
+.ladder .big.zero, .ladder .when.muted { color: var(--text-muted); }
+.ladder .when { font-size: 13px; }
+.pr-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--good-text); border: 1px solid var(--good-text); border-radius: 3px; padding: 0 3px; line-height: 14px; }
+.wu-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #2b2b2b; background: var(--neutral); border-radius: 3px; padding: 0 4px; line-height: 15px; }
+
+.ex-detail { margin: 6px 0 var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-2) 20px; border: 1px solid var(--rule); border-left: 4px solid var(--good); border-radius: 6px; }
+.ex-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-4); }
+/* Wide screens: the charts and the PR history sit on the KPI tiles' four columns, so "PR history" lines up
+   under the last tile (layout fix, 18 Dec). Narrower, the table keeps its 340px. */
+@media (min-width: 1280px) {
+  .ex-detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 8px; }
+  .ex-detail-grid > :first-child { grid-column: span 3; padding-right: var(--sp-3); }
+}
+.ex-detail-grid { margin-top: var(--sp-3); }
+table.data.roomy { font-size: 13px; }
+table.data.roomy td { padding: 7px 8px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+td.muted { color: var(--text-muted); }
+table.data th { text-align: left; font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-bottom: 1px solid var(--rule); padding: 4px 6px; }
+table.data td { padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+table.data td.n, table.data th.n { text-align: right; }
+table.data tr.warm td { background: var(--warm-row); }
+table.data tr.exrow td { background: var(--bg-band); font-weight: 700; padding-top: 7px; }
+table.data tr.exrow .ex-sub { font-weight: 400; margin-left: 6px; }
+table.data tbody tr.click { cursor: pointer; }
+table.data tbody tr.click:hover { background: var(--highlight); }
+
+/* ---------- consistency ---------- */
+.cons-strip { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-5); align-items: center; padding: var(--sp-2) var(--sp-3); background: var(--bg-band); border-radius: 10px; }
+.cs-weeks { min-width: 0; }
+.cs-weeks .wk-scroll { max-width: 560px; margin: 6px 0 4px; }  /* a long range scrolls sideways (owner, 22 Dec) */
+.cs-weeks .wk-squares { display: block; max-width: none; }
+.cs-item .big { font-size: 32px; font-weight: 300; line-height: 1.1; margin: 2px 0; }
+.cs-item .legend { margin: 2px 0 0; }
+/* Overview Consistency card: the weekly target in numbers, under the bars */
+.ov-stats { display: flex; gap: var(--sp-4); margin: var(--sp-1) 0 0; }
+.ov-split { margin: 0 0 var(--sp-2); }
+.ov-split .lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+.ov-split .sp-row { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--text); }
+.ov-split .sp-item b { font-weight: 700; }
+.ov-split .low, .ov-split .low b { color: var(--bad-text); }
+.ov-split .sp-low { font-size: 12px; }
+.pip { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 999px; font-size: 12px; line-height: 18px; vertical-align: 1px; color: var(--text-muted); background: var(--bg-band); border: 1px solid var(--rule); }
+@media (max-width: 480px) {  /* keep the split on one line on a phone */
+  .ov-split .sp-row { font-size: 13px; column-gap: 6px; }
+  .pip { margin-left: 3px; padding: 0 4px; }
+}
+.legend.tight { column-gap: 8px; }
+.legend .lg-steps { display: inline-flex; gap: 6px; }  /* a ramp's steps read as one scale */
+.legend .lg-ramp { display: inline-flex; align-items: center; gap: 4px; }
+.legend .lg-ramp .sq { margin: 0; }
+.legend .lg-ramp .sq:first-of-type { margin-left: 2px; }
+.legend .lg-ramp .sq:last-of-type { margin-right: 2px; }
+.ov-moves .big.up { color: var(--good-text); }
+.ov-moves .big.down { color: var(--bad-text); }
+.ov-stats .big { font-size: 24px; font-weight: 300; line-height: 1.1; margin: 2px 0 0; }
+.ov-trend { color: var(--bad-text); margin: var(--sp-1) 0 0; }
+.scroll-x { overflow-x: auto; }
+.ladder-legends { display: grid; gap: 0; align-items: end; }  /* columns set in app.js, one key over each chart (I-88) */
+.ladder-legends > .legend { padding-right: 16px; }
+/* week charts that scroll (I-43): fade on whichever edge has more weeks past it, as the tab strip does on phones */
+.scroll-x.latest { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+.scroll-x.latest.more-l { --fl: 36px; }
+.scroll-x.latest.more-r { --fr: 36px; }
+/* a thin, muted scrollbar: the edge fade already says the chart scrolls */
+.scroll-x.latest { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding-bottom: 8px; }  /* room for the scrollbar under the "Now" label */
+.scroll-x.latest::-webkit-scrollbar { height: 6px; }
+.scroll-x.latest::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+.scroll-x.latest::-webkit-scrollbar-track { background: transparent; }
+/* key swatch for the week in progress: the charts' faint band (I-41) */
+.legend .wip-key { background: color-mix(in srgb, var(--context) 45%, transparent); box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+/* Consistency: day labels and "Week" pinned on the left of a scrolling week chart */
+.pin-row { display: flex; align-items: flex-start; }
+.pin-row > svg { flex: none; }
+.pin-row > .scroll-x { flex: 1; min-width: 0; }
+
+.tod { margin-top: var(--sp-5); padding-top: var(--sp-1); border-top: 1px solid var(--rule); }
+.csub { font-size: 14px; font-weight: 700; margin: var(--sp-2) 0 4px; }
+
+/* ---------- detail overlay ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px; z-index: 50; overflow-y: auto; }
+.overlay[hidden] { display: none; }
+/* the missed-week key on the weekly load charts: a coral square and the × drawn under the bar (I-107) */
+.miss-x { display: inline-flex; align-items: center; gap: 1px; font-weight: 700; font-size: 12px; line-height: 1; margin-right: 4px; }
+.miss-x .sq { margin-right: 1px; }
+/* back to top: bottom right, appears after about a screen and a half of scrolling */
+.to-top { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule); background: var(--bg); color: var(--text); cursor: pointer; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; transform: none; } }
+@media (max-width: 600px) { .foot { padding-bottom: 72px; } }  /* the end of the page stays clear of the back-to-top button */
+.sheet { background: var(--bg); color: var(--text); width: 100%; max-width: 760px; border-radius: 8px; padding: 18px 20px; }
+.sheet-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.sheet h2 .cont { font-weight: 400; color: var(--text-muted); }
+.close { background: none; border: 1px solid var(--rule); border-radius: 999px; min-width: 44px; min-height: 44px; cursor: pointer; font-size: 18px; }
+.sheet .kpis { grid-template-columns: repeat(4, 1fr); border-bottom: 0; }
+.kpis.ex-kpis { grid-template-columns: repeat(4, 1fr); border: 0; padding-top: 4px; }
+.sheet .kpi .big { font-size: 24px; }
+.back { background: none; border: 0; padding: 0 0 10px; min-height: 32px; color: var(--good-text); font: inherit; font-size: 14px; cursor: pointer; }
+.back:hover { text-decoration: underline; }
+/* workout picker: one row per workout, for marks that stand for several */
+.pick-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.pick-list li { border-bottom: 1px solid var(--rule); }
+.pick { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 2px 14px; width: 100%; min-height: 44px; padding: 9px 8px; background: none; border: 0; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.pick:hover, .pick:focus-visible { background: var(--bg-band); }
+.pick-date { color: var(--text-muted); grid-row: span 2; }
+.pick-title { font-weight: 700; }
+.pick-meta { color: var(--text-muted); font-size: 13px; }
+
+/* ---------- tooltip ---------- */
+.tip { position: fixed; z-index: 60; pointer-events: none; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; box-shadow: none; max-width: 260px; font-size: 12px; }
+.tip[hidden] { display: none; }
+.tip .t-date { color: var(--text-muted); font-size: 12px; }
+.tip .t-val { font-size: 18px; font-weight: 300; }
+.tip .t-ctx { color: var(--text-muted); }
+.tip .t-val:empty { display: none; }
+.tip.explain { max-width: 300px; }
+.tip.explain .t-ctx { color: var(--text); margin-top: 2px; line-height: 1.4; }
+/* a term with an explanation: a dotted underline says "hover or tap me" */
+.jargon { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; cursor: help; }
+.jargon:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; border-radius: 3px; }
+
+.foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--rule); text-align: right; font-size: 12px; color: var(--text-muted); }
+.error { color: var(--bad-text); padding: 20px; }
+.loading { color: var(--text-muted); padding: 40px 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- tablet ---------- */
+@media (max-width: 1023px) {
+  .grid-tod, .ex-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .cons-strip { grid-template-columns: auto auto auto; }
+  .col-weight, .col-best, .col-last { display: none; }
+  .tq { display: none; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 767px) {
+  body { font-size: 14px; }
+  #app { padding: 12px 12px; }
+  .title { font-size: 24px; }
+  .mark { width: 40px; height: 40px; border-radius: 10px; }
+  .mark svg { width: 24px; height: 24px; }
+  .hdr { column-gap: 10px; align-items: center; }
+  .hdr .mark { grid-row: 1; }
+  .hdr .theme-btn { grid-row: 1; width: 44px; height: 44px; }
+  .hdr .sub { grid-column: 1 / -1; margin-top: 8px; font-size: 12px; }
+  /* fades on whichever edge has more tabs past it */
+  .tabs { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  .tabs.more-l { --fl: 40px; }
+  .tabs.more-r { --fr: 48px; }
+  .ctl-bar { gap: 10px; }
+  .ctl { width: 100%; justify-content: space-between; }
+  .segc button { min-height: 38px; padding: 6px 14px; font-size: 13px; }
+  .toggle { min-height: 44px; }
+  .pill { min-height: 44px; padding: 10px 14px; font-size: 13px; }
+  .filters { padding: 10px 12px; gap: 10px; }
+  .seg .pill { padding: 10px 12px; }
+  .custom input[type="date"] { min-height: 44px; }
+  .period { flex-direction: column; font-size: 13px; }
+  .pk { display: inline-block; min-width: 108px; }
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin-right: -12px; padding-right: 12px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; scroll-snap-align: start; min-height: 48px; padding: 6px 12px 6px 6px; gap: 8px; }
+  .tq { display: none; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 10px 0; }
+  .kpi .big { font-size: 22px; }
+  .kpi .lbl { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpis .delta .vs { display: none; }
+  /* six columns: three tiles on the first row, two wider ones on the second, so there's no gap */
+  .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kpis > .kpi { grid-column: span 2; }
+  .kpis > .kpi:nth-child(4), .kpis > .kpi:nth-child(5) { grid-column: span 3; }
+  .kpi-head { gap: 3px; }
+  .kpi-head .kpi-pip { padding: 0 4px; font-size: 11px; line-height: 16px; }
+  .kpi-head .l-full { display: none; }
+  .kpi-head .l-short { display: inline; }
+  .fsum { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; background: none; border: 0; padding: 0; color: var(--text); text-align: left; cursor: pointer; font-size: 13px; }
+  .filters.collapsed .period { flex-basis: 100%; margin-left: 0; }
+  .fsum { flex: 1 1 auto; }
+  /* I-34: the week-in-progress chip stays visible when the filters are folded away */
+  .filters.collapsed .period { display: flex; border-top: 0; padding: 0 0 8px; }
+  /* phones: "3 more to reach the target of 3" gets its own line, under the count */
+  .pchip { flex-wrap: wrap; }
+  .pchip b { white-space: nowrap; }
+  .pchip .pn { flex-basis: calc(100% - 114px); margin-left: 114px; }
+  .filters.collapsed { padding: 2px 12px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .col-prs, .col-last { display: none; }  /* name + big number + delta + sparkline stay (design §5) */
+  .ladder th .legend { display: none; }
+  .ladder th { font-size: 13px; }
+  .lbl, .legend, .note, .delta, svg text { font-size: 12px; }
+  table.data th { font-size: 11px; }  /* keeps the 6-column PR table inside 375px */
+  /* PR table on phones: one line per value, the name column pinned while the numbers scroll sideways */
+  table.pr-table { font-size: 12px; width: max-content; min-width: 100%; }
+  table.pr-table td { padding: 8px 8px; white-space: nowrap; }
+  table.pr-table th { padding: 4px 8px; white-space: nowrap; }
+  table.pr-table td:first-child, table.pr-table th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); white-space: normal; min-width: 128px; max-width: 150px; box-shadow: 1px 0 0 var(--rule); }
+  table.pr-table .ex-icon, .ladder .ex-icon { display: none; }
+  .chev { width: 22px; height: 22px; font-size: 11px; }
+  .cons-strip { grid-template-columns: 1fr 1fr; gap: var(--sp-2); padding: var(--sp-2); }
+  .cs-weeks { grid-column: 1 / -1; }
+  .cs-item .big { font-size: 26px; }
+  .ctitle { margin-top: var(--sp-3); }
+  .tod { margin-top: var(--sp-4); }
+  .sheet { padding: 14px; }
+  .sheet .kpis, .kpis.ex-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet .kpis > .kpi, .kpis.ex-kpis > .kpi { grid-column: auto; }  /* not the five-tile spans above: 2 × 2 (I-71) */
+  .overlay { padding: 0; }
+  .pick { grid-template-columns: minmax(0, 1fr); }
+  .pick-date { grid-row: auto; }
+  .tip { left: 0 !important; right: 0; bottom: 0; top: auto !important; max-width: none; border-radius: 10px 10px 0 0; padding: 12px 16px 18px; }
+}
+
+/* body maps and muscle icons */
+.ex-cell { display: inline-flex; align-items: center; gap: 8px; }
+td > .ex-cell { display: flex; }
+.ex-icon { flex: none; display: block; }
+table.data tr.exrow .ex-cell { gap: 6px; }
+.body-row { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-start; margin: 6px 0 4px; }
+.body-row svg text, .wbody svg text { fill: var(--text-muted); }
+.wbody { margin: 8px 0 12px; }
+.months { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.month { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 4px 4px; cursor: pointer; text-align: left; }
+.month.sel { background: var(--highlight); border-color: var(--good); }
+.month:hover { border-color: var(--text-muted); }
+.month:focus-visible { outline: 2px solid var(--good); outline-offset: 1px; }
+.m-lbl { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--text-muted); padding: 0 2px 2px; }
+.m-lbl b { color: var(--text); font-weight: 700; }
+
+/* Balance: focus bars beside the range body map; month maps folded into a <details> (14 Dec 2026) */
+.bal-top { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-1) var(--sp-4); align-items: start; }
+.more-sec { margin-top: var(--sp-5); border-top: 1px solid var(--rule); }
+.more-sec > summary { cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; list-style: none; }
+/* folded sections one after another share a rule, not a gap (I-106) */
+.more-sec + .more-sec { margin-top: 0; }
+.more-sec.bw-sec { margin-top: var(--sp-3); }
+.more-sec > summary::-webkit-details-marker { display: none; }
+.more-sec > summary::before { content: '▸'; color: var(--text-muted); font-size: 16px; }
+.more-sec[open] > summary::before { content: '▾'; }
+.more-sec > summary .ctitle { margin: 12px 0 2px; }
+.more-sec > summary .more-hint { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--good-text); }
+.more-sec > summary:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+/* I-94 (20 Dec): on phones a long title wrapped below the ▸, leaving it alone on a line; the ▸ keeps its own
+   column and the hint goes under the title */
+@media (max-width: 600px) {
+  .more-sec > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
+  .more-sec > summary .more-hint { grid-column: 2; }
+}
+.ladder-more { margin: var(--sp-2) 0 4px; }
+@media (max-width: 1023px) { .bal-top { grid-template-columns: minmax(0, 1fr); } }
+/* All-time PR table: full width, two column groups, taller rows (14 Dec 2026) */
+table.pr-table { width: 100%; font-size: 13px; }
+table.pr-table td { padding: 8px 12px; }
+table.pr-table th { padding: 6px 12px; }
+table.pr-table tr.grp th { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text); font-weight: 700; border-bottom: 0; padding-bottom: 0; vertical-align: bottom; }
+table.pr-table tr.grp th[rowspan] { font-weight: 400; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; border-bottom: 1px solid var(--rule); }
+table.pr-table .g-start { border-left: 1px solid var(--rule); }
+table.pr-table tbody tr:nth-child(even) td { background: var(--bg-band); }
+table.pr-table tbody tr.click:hover td { background: var(--highlight); }
+table.pr-table b { font-weight: 700; }
+
+/* Thin strength data (SetScape, 18 Dec 2026): each lift's starting point when nothing can be compared yet,
+   and the one-click longer range when a longer range has comparisons. */
+ul.baselines { list-style: none; margin: 8px 0 4px; padding: 0; }
+ul.baselines li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 4px; border-top: 1px solid var(--rule); cursor: pointer; }
+ul.baselines li:first-child { border-top: 0; }
+ul.baselines li:hover { background: var(--highlight); }
+ul.baselines li:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+ul.baselines .ex-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ul.baselines .bl-val { text-align: right; }
+ul.baselines .bl-val .big { font-size: 20px; line-height: 1.2; }
+ul.baselines .bl-val .unit { margin-left: 2px; font-size: 12px; color: var(--text-muted); }
+.range-hint { margin: 4px 0 12px; }
+.range-hint .note { margin-bottom: 0; }
+.linkbtn.range-go { font-weight: 700; }
+
+/* ladder sorting (I-36) and the gap row before the biggest drops (I-58) */
+.ladder-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1); margin: 0 0 var(--sp-1); }
+.ladder-tools .ladder-hint { margin: 0; }
+.ladder-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+.ladder-sort .sort-sel { min-height: 32px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--text); }
+.ladder-sort .sort-dir { white-space: nowrap; }
+.ladder th .sort-h { border: 0; background: none; padding: 2px 4px; border-radius: 6px; cursor: pointer; font: inherit; color: inherit; }
+.ladder th .sort-h:hover { background: var(--highlight); }
+.ladder th .sort-h:focus-visible { outline: 2px solid var(--good); outline-offset: 1px; }
+.ladder th .sort-h.on { font-weight: 700; }
+.ladder th .sort-ind { font-size: 0.75em; color: var(--good-text); }
+.ladder tr.ladder-gap td { padding: 4px 6px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.ladder tr.ladder-gap .linkish { border: 0; background: none; padding: 0; color: var(--good-text); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+/* All-time bests: three column groups since I-35, so keep each number and date on one line and let the
+   table scroll sideways inside its box (only the exercise name wraps) */
+.pr-table td, .pr-table th { white-space: nowrap; }
+.pr-table td:first-child { white-space: normal; min-width: 180px; }
+/* exercise PR history, collapsed by record type (owner, 19 Dec) */
+table.pr-hist tr.pr-cat td { border-bottom: 0; }
+table.pr-hist tbody { border-bottom: 1px solid var(--rule); }
+table.pr-hist td.pr-kind { font-weight: 700; white-space: nowrap; }
+table.pr-hist tr.pr-old td { font-size: 12px; color: var(--text-muted); border-bottom: 0; padding-top: 3px; padding-bottom: 3px; }
+table.pr-hist .pr-more { border: 0; background: none; padding: 0; color: var(--good-text); font-weight: 600; cursor: pointer; white-space: nowrap; }
+table.pr-hist .pr-more::after { content: ' ▸'; }
+table.pr-hist .pr-more[aria-expanded="true"]::after { content: ' ▾'; }
+table.pr-hist td { white-space: nowrap; }
+/* the PR history sits in a quarter-width column on wide screens (~270px): let the set, date and headings wrap
+   rather than widen the detail. (The scrollbar itself came from the ladder's Exercise min-width also matching
+   this nested table's first column: those rules now use child selectors.) */
+table.pr-hist td:not(.n) { white-space: normal; }
+table.pr-hist tr.pr-head td { border-bottom: 0; padding-top: 10px; padding-bottom: 0; }
+table.pr-hist .pr-head-in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; }
+
+/* ladder density (I-59): a wider Exercise column so names wrap at most once and the meta line stays together,
+   and the method note's toggle */
+@media (min-width: 1024px) {
+  .ladder > thead > tr > th.left, .ladder > tbody > tr:not(.ex-expand):not(.ladder-gap) > td:first-child { min-width: 190px; }  /* not on tablets: no room (scrollbar fix) */
+}
+@media (min-width: 1280px) {
+  .ladder > thead > tr > th.left, .ladder > tbody > tr:not(.ex-expand):not(.ladder-gap) > td:first-child { min-width: 230px; }
+}
+.note .note-more { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--good-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ladder-note-more { margin-top: 0; }
+@media (min-width: 1280px) {  /* below this the ladder has no width to spare (scrollbar fix, 19 Dec) */
+  .ladder th.col-prs .legend, .ladder th.col-last .legend { flex-direction: column; align-items: center; white-space: nowrap; gap: 0; }
+}
+/* phones: the ladder's trend key on its own line above the table (I-60) */
+.phone-key { display: none; }
+@media (max-width: 767px) {
+  .phone-key { display: block; margin: 0 4px 4px; }
+  .phone-key .legend { justify-content: flex-start; }
+  .ladder td.col-trend { padding-right: 12px; }
+}
+
+/* All-time bests (I-72 to I-75) */
+.bests-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1); margin: 0 0 var(--sp-1); }
+.bests-find { min-height: 32px; min-width: 220px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+table.pr-table td.muted.in-range { color: var(--good-text); font-weight: 600; }
+table.pr-table td.muted.in-range::before { content: '● '; font-size: 0.75em; }  /* not colour alone */
+.bests-sub { margin: var(--sp-3) 0 4px; font-size: 14px; font-weight: 700; }
+table.bests-bw { width: auto; min-width: 50%; }
+.phone-only { display: none; }
+@media (max-width: 767px) {
+  .bests-find { flex: 1 1 100%; min-width: 0; min-height: 40px; }
+}
+/* phones and tablets: one record group at a time beside the name, chosen with the Record switch (the full
+   9-column table needs ~1000px) */
+@media (max-width: 1023px) {
+  .phone-only { display: flex; }
+  table.bests.show-e1rm :is(.g-top, .g-vol), table.bests.show-top :is(.g-e1rm, .g-vol), table.bests.show-vol :is(.g-e1rm, .g-top) { display: none; }
+  table.bests { width: 100%; }
+}
+@media (max-width: 767px) {
+  /* the pinned first column is the Exercise column only, not the first cell of the second header row ("Best") */
+  table.pr-table thead tr:not(.grp) th:first-child { position: static; min-width: 0; max-width: none; box-shadow: none; background: none; }
+  table.bests td:first-child, table.bests th:first-child { min-width: 112px; }
+  /* the number columns take ~213px at 375px, leaving the name ~114px: a long single word ("Hyperextension)")
+     breaks, hyphenated where the browser can, rather than push the table 2px past its clipping box (I-140) */
+  table.bests td:first-child { overflow-wrap: anywhere; hyphens: auto; }
+}
+
+/* ladder grouping by muscle group (I-76) */
+.ladder-ctls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.grp-tog { display: inline-flex; align-items: center; gap: 6px; }
+.ladder > tbody > tr.ladder-grp, .ladder > tbody > tr.ladder-grp:hover { background: none; cursor: default; }
+.ladder > tbody > tr.ladder-grp > td { padding: 14px 4px 4px; border-bottom: 1px solid var(--rule); }
+.grp-btn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; width: 100%; border: 0; background: none; padding: 2px 4px; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
+.grp-btn:hover { background: var(--highlight); }
+.grp-btn:focus-visible { outline: 2px solid var(--good); outline-offset: 1px; }
+.grp-chev { color: var(--text-muted); width: 12px; }
+.grp-name { font-size: 16px; font-weight: 700; }
+.grp-hint { font-size: 12px; color: var(--text-muted); }
+.grp-sum { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+.grp-sum b { color: var(--text); font-weight: 600; }
+@media (max-width: 767px) {
+  .grp-sum { margin-left: 22px; flex-basis: 100%; }
+  .grp-hint { display: none; }
+}
+table.pr-table tbody tr.bests-grp td { background: none !important; padding: 14px 4px 4px; border-bottom: 1px solid var(--rule); white-space: normal !important; }
+table.pr-table tbody tr.bests-grp td:first-child { position: static; box-shadow: none; max-width: none; }
+@media (max-width: 767px) { table.pr-table.bests td, table.pr-table.bests th { padding-left: 6px; padding-right: 6px; } }  /* beats brand.css table.data td */
+
+/* I-77: the ladder's column headings stay in view while scrolling. The wrapper clips instead of scrolling
+   (a scroll box would trap the sticky header); the ladder never needs to scroll sideways (smoke test). */
+.scroll-x.ladder-wrap { overflow-x: clip; overflow-y: visible; }
+.ladder > thead > tr > th { position: sticky; top: var(--stick-top, 0px); z-index: 3; background: var(--bg); box-shadow: 0 1px 0 var(--rule); }
+/* short labels for phones */
+.lbl-short { display: none; }
+@media (max-width: 767px) {
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .ladder-tools { gap: 6px; }
+  .ladder-tools .ladder-hint { font-size: 13px; }
+  .ladder-tools .ladder-ctls { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  .ladder-ctls .ladder-sort > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ladder-ctls .ladder-sort { flex: 1; min-width: 0; }
+  .ladder-ctls .ladder-sort .sort-sel { flex: 1; min-width: 0; }
+  .ladder-ctls .sort-dir { min-width: 40px; justify-content: center; padding: 0 10px; font-size: 18px; }
+  .ladder-ctls .grp-tog { flex: none; }
+  .ex-mus { display: none; }
+  .phone-key { margin-bottom: 0; }
+}
+/* the All-time bests tables pin their headings too (two header rows, so the whole thead sticks) */
+table.pr-table.bests > thead, table.pr-table.bests-bw > thead { position: sticky; top: var(--stick-top, 0px); z-index: 3; background: var(--bg); box-shadow: 0 1px 0 var(--rule); }
+table.pr-table.bests > thead th, table.pr-table.bests-bw > thead th { background: var(--bg); }
+/* phones: the All-time bests controls match the ladder's (search on its own row, then Groups + sort menu) */
+@media (max-width: 767px) {
+  .bests-tools { gap: 6px; }
+  .bests-tools .ladder-ctls { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  .bests-tools .ladder-sort { flex: 1; min-width: 0; }
+  .bests-tools .ladder-sort .sort-sel { flex: 1; min-width: 0; }
+  .bests-tools .sort-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bests-tools .grp-tog { flex: none; }
+}
+@media (max-width: 767px) { .ladder-ctls .ladder-sort .sort-sel { height: 40px; min-height: 40px; } }
+
+/* I-81: only the ladder's title row pins; the legend row under it scrolls away */
+.ladder > thead > tr.leg-row > th { position: static; padding-top: 0; vertical-align: top; box-shadow: none; }
+.ladder > thead > tr:first-child > th { vertical-align: bottom; padding-bottom: 2px; }
+.ladder > thead > tr.leg-row > th .legend { margin-top: 0; }
+@media (max-width: 767px) { .ladder > thead > tr.leg-row { display: none; } }
+/* I-82: zero PR counts recede */
+.ladder td.col-prs .big.zero { font-size: 16px; color: var(--text-muted); opacity: 0.6; }
+/* I-78: phones drop the round row button (the whole row opens) for a small ▸ before the name, so names get the width */
+@media (max-width: 767px) {
+  .ladder > tbody > tr > td > .ex-cell > .chev { display: none; }
+  .ladder > tbody > tr > td > .ex-cell { gap: 0; }
+  .ladder > tbody > tr[aria-expanded] .ex-name { position: relative; padding-left: 12px; }
+  .ladder > tbody > tr[aria-expanded] .ex-name::before { content: '▸'; position: absolute; left: 0; top: 0.15em; font-size: 10px; color: var(--good-text); }
+  .ladder > tbody > tr[aria-expanded="true"] .ex-name::before { content: '▾'; }
+  .ladder > tbody > tr[aria-expanded] .ex-sub { padding-left: 12px; }
+}
+/* I-84: shown where the Group switch would be when a list is too short to group */
+.grp-none { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+@media (max-width: 767px) { .ladder-ctls .grp-none { flex: none; white-space: normal; max-width: 110px; line-height: 1.2; } }
+
+/* ---------- I-106: the slim tab bar that stays at the top once the tabs scroll away ---------- */
+.mini-tabs { position: fixed; top: 0; left: 0; right: 0; z-index: 35; background: var(--bg); border-bottom: 1px solid var(--rule); }
+.mini-tabs[hidden] { display: none; }
+.mini-tabs .mt-row { max-width: 1320px; margin: 0 auto; padding: 6px 20px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.mini-tabs .mt-row::-webkit-scrollbar { display: none; }
+.mini-tabs .mt { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 8px; border: 0; border-radius: 18px; background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.mini-tabs .mt .ticon { width: 24px; height: 24px; background: none; }
+.mini-tabs .mt .ticon svg { width: 18px; height: 18px; }
+.mini-tabs .mt[aria-current] { background: var(--bg-band); color: var(--text); }
+@media (max-width: 767px) { .mini-tabs .mt-row { padding: 6px 12px; } }
+
+/* ======================================================================== workout sheet summary (I-114) */
+.w-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font-size: 14px; color: var(--text-muted); }
+.w-focus { display: inline-block; padding: 0 10px; border-radius: 8px; line-height: 24px; font-size: 12px; font-weight: 600; color: var(--text); background: var(--bg-band); border: 1px solid var(--rule); }
+.w-sheet .kpi-note { display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; }
+.w-sheet .kpi-note .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--good-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.w-sheet .w-take { margin-top: 16px; }
+.w-sum { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 8px 24px; align-items: start; margin-top: 8px; }
+.w-sum .wbody { margin: 16px 0 0; }
+.w-sum .wbody .legend { column-gap: 12px; }
+.w-sum .wbody .legend > span:first-child { flex-basis: 100%; white-space: normal; }
+.w-sum .wbody svg { max-width: 100%; height: auto; }
+.w-sum .ctitle { margin-top: 16px; }
+ul.w-exs { list-style: none; margin: 4px 0 0; padding: 0; }
+ul.w-exs li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
+ul.w-exs li:first-child { border-top: 0; }
+ul.w-exs li.timed .w-ex-name { font-weight: 400; color: var(--text-muted); }
+.w-ex-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 600; }
+.w-ex-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.w-ex-line .pip { margin-left: 0; }
+.w-ex-line .pip.up { color: var(--good-text); } .w-ex-line .pip.down { color: var(--bad-text); }
+.top-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; line-height: 14px; }
+table.data.w-sets td.tags { white-space: nowrap; }
+table.data.w-sets td.tags > span + span { margin-left: 4px; }
+@media (max-width: 767px) {
+  .w-sum { grid-template-columns: minmax(0, 1fr); }
+  .w-sum .wbody { display: flex; flex-direction: column; align-items: center; }
+  .w-sum .wbody svg { width: 236px; }
+}
+/* exercise rows open to show their sets (owner, 20 Dec) */
+.w-ex-hdr { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.w-ex-hdr .w-all { border: 0; background: none; padding: 4px 0; min-height: 32px; font: inherit; font-size: 13px; font-weight: 600; color: var(--good-text); cursor: pointer; }
+.w-ex-hdr .w-all:hover { text-decoration: underline; }
+ul.w-exs li { display: block; padding: 0; }
+.w-ex-btn { display: grid; grid-template-columns: 32px minmax(0, 1fr) 20px; gap: 12px; align-items: center; width: 100%; padding: 8px 4px 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.w-ex-btn:hover { background: var(--bg-band); }
+.w-ex-btn:focus-visible { outline: 2px solid var(--good-text); outline-offset: 2px; }
+.w-ex-txt { display: block; min-width: 0; }
+.w-ex-btn .w-ex-name, .w-ex-btn .w-ex-line { display: flex; }
+.w-chev { justify-self: center; width: 8px; height: 8px; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted); margin-top: -4px; transform: rotate(45deg); transition: transform 0.15s, margin 0.15s; }
+li.open .w-chev { margin-top: 4px; transform: rotate(-135deg); }
+.w-sets-wrap { margin: 0 0 10px 44px; }
+table.data.w-sets { width: 100%; font-size: 13px; }
+table.data.w-sets caption { caption-side: top; text-align: left; font-size: 12px; color: var(--text-muted); padding: 0 0 4px; }
+table.data.w-sets th, table.data.w-sets td { padding-top: 4px; padding-bottom: 4px; }
+.w-sum .legend[hidden] { display: none; }
+.w-sum section > .legend { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .w-chev { transition: none; } }
+@media (max-width: 767px) {
+  .w-sets-wrap { margin-left: 0; }
+}
+table.data.w-sets th.w-time { width: 85%; }
+
+/* ---- Flow (I-134): exercise order per focus */
+.fl-ctl { align-items: center; }
+.fl-ctl .ctl-lbl { display: none; }
+.fl-sub { font-size: 14px; margin: 2px 0 6px; }
+.fl-badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 8px; background: var(--bg-band); color: var(--text); white-space: nowrap; }
+.fl-focus > .ctitle:first-child { margin-top: 20px; }
+.fl-about { margin-top: 6px; }
+.fl-focus { margin-top: 20px; }
+.fl-empty { font-size: 15px; margin: 16px 0; color: var(--text-muted); }
+.fl-focus + .fl-focus { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 12px; }
+.fl-take { font-size: 15px; line-height: 1.55; margin: 4px 0 2px; }
+.fl-route { color: var(--good-text); font-weight: 600; }
+.fl-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.fl-fact { background: var(--bg-band); border-radius: 16px; padding: 12px 16px; min-width: 0; }
+.fl-fact .k { color: var(--text-muted); font-size: 12px; }
+.fl-fact b { display: block; font-size: 17px; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-fact span { color: var(--text-muted); font-size: 12px; }
+.fl-h { font-size: 14px; font-weight: 600; margin: 24px 0 2px; }
+.fl-scroll { overflow-x: auto; overflow-y: hidden; padding: 4px 0 6px; scrollbar-width: thin; }
+.fl-scroll:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+.fl-sankey { display: block; }
+.fl-sankey text { fill: var(--text); font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+[data-theme="light"] .fl-sankey text { stroke-width: 2px; stroke-opacity: .55; }
+.fl-sankey .base { fill: none; stroke: var(--context); stroke-opacity: .6; }
+.fl-sankey .hi { fill: none; stroke: var(--good); stroke-opacity: .8; }
+[data-theme="light"] .fl-sankey .hi { stroke-opacity: .45; }
+/* mid grey (critique, 21 Dec): text-dark bars competed with the teal route */
+.fl-sankey .bar { fill: color-mix(in srgb, var(--text-muted) 55%, var(--context)); }
+.fl-sankey .bar.rnode { fill: var(--good); }
+.fl-sankey .bar.onode { fill: var(--context); }
+.fl-sankey text.other { fill: var(--text-muted); font-style: italic; }
+.fl-sankey .ssl { fill: none; stroke: var(--text); stroke-width: 1.5px; stroke-dasharray: 2 3; stroke-linecap: round; opacity: .8; }
+.fl-sankey text.on { font-weight: 600; }
+.fl-sankey.sparse text.opt:not(.near) { display: none; }
+.fl-sankey text.col { fill: var(--text-muted); stroke: none; font-size: 11.5px; }
+.fl-sankey .node { cursor: pointer; outline: none; }
+.fl-sankey .node:focus-visible rect.bar { stroke: var(--text); stroke-width: 2px; }
+.fl-sankey.tracing .base { stroke-opacity: .22 !important; }
+.fl-sankey.tracing .rnode { fill: var(--text-muted) !important; }
+table.fl-order { border-collapse: collapse; }
+table.fl-order th { font-weight: 400; color: var(--text-muted); font-size: 11.5px; text-align: left; padding: 0 8px 4px 0; vertical-align: bottom; }
+table.fl-order td { padding: 3px 8px 3px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+table.fl-order td.n.on-route { font-weight: 600; box-shadow: inset 3px 0 var(--good); padding-left: 8px; }
+table.fl-order td.n { font-size: 13px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.fl-order td.u { font-size: 12px; color: var(--good-text); font-weight: 600; width: 40px; }
+table.fl-order .p { text-align: right; color: var(--text-muted); font-size: 12px; padding-left: 10px; padding-right: 0; }
+table.fl-order svg { display: block; overflow: visible; }
+table.fl-order text.col { fill: var(--text-muted); font-size: 10.5px; }
+.fl-cmp { margin: 20px 0 4px; }
+.fl-pick { max-width: 100%; }
+table.fl-cmp-t { border-collapse: collapse; margin: 6px 0; }
+table.fl-cmp-t th { font-weight: 400; font-size: 11.5px; color: var(--text-muted); text-align: left; padding: 0 12px 4px 0; }
+table.fl-cmp-t td { padding: 3px 12px 3px 0; vertical-align: middle; }
+table.fl-cmp-t td.st { font-size: 12px; color: var(--text-muted); width: 34px; }
+table.fl-cmp-t td.ssc { position: relative; padding-left: 14px; }
+td.ssc.ss-dn::after, td.ssc.ss-up::before { content: ""; position: absolute; left: 2px; width: 6px; border: 2px solid var(--text-muted); border-right: 0; }
+td.ssc.ss-dn::after { top: 50%; bottom: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+td.ssc.ss-up::before { top: 0; bottom: 50%; border-top: 0; border-radius: 0 0 0 4px; }
+.fl-cmp-row { display: flex; gap: 10px; align-items: baseline; margin: 6px 0; }
+.fl-cmp-k { flex: none; width: 44px; font-size: 12px; color: var(--text-muted); }
+.fl-chips { display: flex; flex-wrap: wrap; gap: 4px 4px; align-items: center; }
+.fl-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 8px; background: var(--bg-band); color: var(--text); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.fl-chip.hit { background: var(--good); color: var(--on-good); }
+.fl-arr, .fl-more { color: var(--text-muted); font-size: 12px; }
+.fl-cmp-say { font-size: 14px; margin: 8px 0 2px; }
+@media (max-width: 640px) { .fl-take { font-size: 14px; } }
+@media (max-width: 767px) { .fl-ctl { gap: 4px 20px; } .fl-ctl .fl-pick { flex: 1 0 100%; } .fl-ctl .fl-pick .ctl { width: 100%; } .fl-ctl > .ctl { width: auto; } .fl-ctl .toggle { gap: 8px; } }

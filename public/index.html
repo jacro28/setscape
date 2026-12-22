@@ -1,0 +1,201 @@
+<!doctype html>
+<!-- SetScape for Hevy. js/setscape.js shows the landing page (#landing) or runs the data load (#gate), then starts app/app.js
+     in #app. Terms compliance: ../compliance.md. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>SetScape for Hevy</title>
+    <link rel="icon" href="brand/mark.svg" type="image/svg+xml" />
+    <link rel="manifest" href="brand/manifest.webmanifest" />
+    <meta name="theme-color" content="#F7FAF9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101414" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="app/styles.css" />
+    <link rel="stylesheet" href="setscape.css" />
+    <link rel="stylesheet" href="brand.css" />
+    <link rel="stylesheet" href="landing.css" />
+  </head>
+  <body>
+    <!-- signed out: the landing page (landing.css, js/landing.js). Every "Connect with Hevy" above the permissions
+         only scrolls to them; the real sign-in button (#connect) sits below them (terms §7, ../compliance.md).
+         Screenshots: brand/shots/, from the demo's fictional lifter (scripts/landing-shots.mjs). -->
+    <div id="landing" class="lp" hidden>
+      <header class="lp-bar">
+        <a class="lp-brand" href="#top" aria-label="SetScape for Hevy">
+          <svg class="bmark" viewBox="0 0 48 48" aria-hidden="true"><rect class="bm-tile" width="48" height="48" rx="13"/><rect class="bm-ridge" x="3" y="22.5" width="42" height="3" rx="1.5"/><rect class="bm-ridge" x="7" y="19" width="5" height="10" rx="2"/><rect class="bm-ridge" x="13" y="15" width="5" height="18" rx="2"/><rect class="bm-ridge" x="19" y="11" width="5" height="26" rx="2"/><rect class="bm-plate" x="25" y="7" width="5" height="34" rx="2"/><rect class="bm-ridge" x="31" y="20" width="3" height="8" rx="1"/></svg>
+          <span><b>SetScape</b> <span class="for">for Hevy</span></span>
+        </a>
+        <nav class="lp-nav" aria-label="Page">
+          <a href="#views">What you’ll see</a>
+          <a href="#private">Privacy</a>
+          <button class="lp-icon" id="lp-theme" type="button" aria-label="Switch theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <a class="lp-btn filled sm" href="#before-connect">Connect with Hevy</a>
+        </nav>
+      </header>
+      <main id="top">
+        <!-- hero: the headline, the two actions, and the app itself on a ridgeline of bars -->
+        <section class="lp-hero">
+          <svg class="lp-ridge" id="lp-ridge" aria-hidden="true" preserveAspectRatio="none"></svg>
+          <div class="lp-hero-text">
+            <p id="out-msg" class="lp-msg" role="status"></p>
+            <p class="lp-eyebrow"><span class="dot"></span>For people who log their training in Hevy</p>
+            <h1>The <em>landscape</em> of your&nbsp;sets.</h1>
+            <p class="lp-lede">Every set you’ve logged, drawn as one picture. See whether you’re getting stronger, how steadily you train, which muscles get the work, how hard you push and the order you train in.</p>
+            <p class="lp-actions">
+              <a class="lp-btn filled" href="#before-connect">Connect with Hevy</a>
+              <a class="lp-btn outlined lp-try" href="?demo">Try it with sample data</a>
+            </p>
+            <ul class="lp-trust" aria-label="In short">
+              <li>Read-only: it can’t change your Hevy account</li>
+              <li>Your workouts stay in your browser</li>
+              <li>No trackers, no ads</li>
+            </ul>
+          </div>
+          <figure class="lp-hero-shots">
+            <div class="lp-window">
+              <div class="lp-window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <img class="on-light" src="brand/shots/overview-light.jpg" srcset="brand/shots/overview-light-640w.jpg 640w, brand/shots/overview-light-1280w.jpg 1280w, brand/shots/overview-light.jpg 1920w" sizes="(max-width: 980px) 88vw, 620px" loading="lazy" fetchpriority="high" width="1920" height="1230" alt="The SetScape Overview: workouts, sets, volume and PRs for the last 26 weeks, a summary, and a chart of strength gains by exercise. Sample data from a fictional lifter.">
+              <img class="on-dark" src="brand/shots/overview-dark.jpg" srcset="brand/shots/overview-dark-640w.jpg 640w, brand/shots/overview-dark-1280w.jpg 1280w, brand/shots/overview-dark.jpg 1920w" sizes="(max-width: 980px) 88vw, 620px" loading="lazy" fetchpriority="high" width="1920" height="1230" alt="The SetScape Overview: workouts, sets, volume and PRs for the last 26 weeks, a summary, and a chart of strength gains by exercise. Sample data from a fictional lifter.">
+            </div>
+            <div class="lp-phone">
+              <img class="on-light" src="brand/shots/phone-light.jpg" srcset="brand/shots/phone-light-195w.jpg 195w, brand/shots/phone-light-293w.jpg 293w, brand/shots/phone-light-390w.jpg 390w, brand/shots/phone-light-585w.jpg 585w, brand/shots/phone-light-780w.jpg 780w, brand/shots/phone-light.jpg 1170w" sizes="(max-width: 520px) 31vw, (max-width: 980px) 22vw, 160px" loading="lazy" width="1170" height="2532" alt="SetScape on a phone, showing the same sample lifter.">
+              <img class="on-dark" src="brand/shots/phone-dark.jpg" srcset="brand/shots/phone-dark-195w.jpg 195w, brand/shots/phone-dark-293w.jpg 293w, brand/shots/phone-dark-390w.jpg 390w, brand/shots/phone-dark-585w.jpg 585w, brand/shots/phone-dark-780w.jpg 780w, brand/shots/phone-dark.jpg 1170w" sizes="(max-width: 520px) 31vw, (max-width: 980px) 22vw, 160px" loading="lazy" width="1170" height="2532" alt="SetScape on a phone, showing the same sample lifter.">
+            </div>
+            <figcaption>Sample data from a fictional lifter</figcaption>
+          </figure>
+        </section>
+
+        <!-- five questions: tabs that swap the screenshot -->
+        <section class="lp-views" id="views" aria-labelledby="views-h">
+          <p class="lp-kicker">Five questions, answered from your own log</p>
+          <h2 id="views-h">Ask your training a question.</h2>
+          <div class="lp-tabs" role="tablist" aria-label="Views">
+            <button role="tab" id="t-strength" aria-controls="p-views" aria-selected="true" data-view="strength">
+              <b>Strength</b><span>Am I getting stronger?</span></button>
+            <button role="tab" id="t-consistency" aria-controls="p-views" aria-selected="false" tabindex="-1" data-view="consistency">
+              <b>Consistency</b><span>Am I consistent?</span></button>
+            <button role="tab" id="t-balance" aria-controls="p-views" aria-selected="false" tabindex="-1" data-view="balance">
+              <b>Balance</b><span>Is my training balanced?</span></button>
+            <button role="tab" id="t-effort" aria-controls="p-views" aria-selected="false" tabindex="-1" data-view="effort">
+              <b>Effort</b><span>How hard am I working?</span></button>
+            <button role="tab" id="t-flow" aria-controls="p-views" aria-selected="false" tabindex="-1" data-view="flow">
+              <b>Flow</b><span>Do I train in a set order?</span></button>
+          </div>
+          <div class="lp-panel" id="p-views" role="tabpanel" aria-labelledby="t-strength">
+            <div class="lp-panel-text">
+              <h3 id="v-title">Am I getting <em>stronger</em>?</h3>
+              <ul id="v-points"></ul>
+            </div>
+            <div class="lp-window lp-view-shot">
+              <div class="lp-window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <picture class="on-light"><source id="v-src-light" media="(max-width: 600px)" srcset="brand/shots/strength-phone-light.jpg">
+                <img id="v-img-light" src="brand/shots/strength-light.jpg" width="1488" height="960" loading="lazy" alt=""></picture>
+              <picture class="on-dark"><source id="v-src-dark" media="(max-width: 600px)" srcset="brand/shots/strength-phone-dark.jpg">
+                <img id="v-img-dark" src="brand/shots/strength-dark.jpg" width="1488" height="960" loading="lazy" alt=""></picture>
+            </div>
+          </div>
+          <p class="lp-caption">Sample data from a fictional lifter. <a class="lp-try" href="?demo">Explore it yourself</a>.</p>
+        </section>
+
+        <!-- three steps -->
+        <section class="lp-steps" aria-labelledby="steps-h">
+          <h2 id="steps-h">From your log to your landscape in a minute.</h2>
+          <ol>
+            <li><span class="n">1</span><h3>Connect</h3><p>Sign in with Hevy and allow three read-only permissions.</p></li>
+            <li><span class="n">2</span><h3>Load</h3><p>Your history comes straight from Hevy into this browser tab, 10 workouts at a time.</p></li>
+            <li><span class="n">3</span><h3>Explore</h3><p>Pick a range and a focus. Every chart opens up to the sessions behind it.</p></li>
+          </ol>
+        </section>
+
+        <!-- privacy -->
+        <section class="lp-private" id="private" aria-labelledby="private-h">
+          <h2 id="private-h">Your workouts stay yours.</h2>
+          <div class="lp-cards">
+            <div class="lp-card"><h3>Read-only</h3><p>SetScape can look at your workouts. It can’t add, edit or delete anything in Hevy.</p></div>
+            <div class="lp-card"><h3>Kept on your device</h3><p>Workouts go from Hevy to your browser. They’re never sent to or stored on our server.</p></div>
+            <div class="lp-card"><h3>Nothing shared</h3><p>No one else sees your data. No analytics, no trackers, no ads.</p></div>
+            <div class="lp-card"><h3>Gone when you leave</h3><p>Sign out and the saved copy is deleted. Disconnect any time in Hevy.</p></div>
+          </div>
+        </section>
+
+        <!-- connect: the permissions, then the real sign-in button (same ids as index.html's gate) -->
+        <section class="lp-connect" id="before-connect" aria-labelledby="consent-h">
+          <div class="lp-connect-inner">
+            <h2 id="consent-h">Before you connect</h2>
+            <p>SetScape is an independent add-on for Hevy. It charts your strength, consistency, muscle balance and
+              training effort from your Hevy workouts.</p>
+            <p>Connecting asks Hevy for three <strong>read-only</strong> permissions:</p>
+            <ul class="lp-scopes">
+              <li><strong>Workouts</strong> (read-workout): your workouts and exercise history, to draw the charts.</li>
+              <li><strong>Exercises</strong> (read-exercise): exercise details such as muscle groups, for the balance views. Hevy includes your pinned notes; SetScape doesn’t use them.</li>
+              <li><strong>Profile</strong> (read-profile): your user ID, name, units (kg or lb) and Hevy Pro status, to show weights in your units. Pro status isn’t used. Hevy also shares your username and profile picture with every app.</li>
+            </ul>
+            <p>SetScape can’t change anything in your Hevy account. Your workouts go from Hevy straight to this browser
+              tab: they are never sent to or stored on our server, and no one else receives them.
+              <a href="privacy.html">Privacy notice</a>.</p>
+            <p class="lp-actions">
+              <button id="connect" class="lp-btn filled" type="button">Connect with Hevy</button>
+              <a class="lp-btn outlined lp-try" href="?demo">Try it with sample data</a>
+            </p>
+            <p class="lp-fine">Not ready to connect? Pick a fictional lifter and explore their made-up workouts. No Hevy account needed.</p>
+          </div>
+        </section>
+      </main>
+      <footer class="lp-foot">
+        <p>SetScape is an independent add-on, not made or endorsed by Hevy. <a href="numbers.html">How it counts</a> · <a href="privacy.html">Privacy notice</a>.</p>
+      </footer>
+    </div>
+
+    <!-- the sample lifters, opened by every "Try it with sample data" (js/landing.js). Without JavaScript the
+         links go straight to Alex's year. -->
+    <dialog class="lp-dialog" id="lp-sample" aria-labelledby="sample-h" aria-describedby="sample-d">
+      <div class="lp-dialog-body">
+      <div class="lp-dialog-head">
+        <div>
+          <h2 id="sample-h">Pick a sample lifter</h2>
+          <p id="sample-d">Each one is fictional, with a different kind of training. Their workouts are made up in your browser: no Hevy account needed, and nothing is saved.</p>
+        </div>
+        <button class="lp-icon" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4z"/></svg>
+        </button>
+      </div>
+      <ul class="lp-personas" id="lp-personas" aria-label="Sample lifters"></ul>
+      </div>
+    </dialog>
+
+    <!-- loading, errors and the first-run welcome screens -->
+    <main id="gate" class="gate" hidden>
+      <header class="gate-brand">
+        <svg class="bmark" viewBox="0 0 48 48" aria-hidden="true"><rect class="bm-tile" width="48" height="48" rx="13"/><rect class="bm-ridge" x="3" y="22.5" width="42" height="3" rx="1.5"/><rect class="bm-ridge" x="7" y="19" width="5" height="10" rx="2"/><rect class="bm-ridge" x="13" y="15" width="5" height="18" rx="2"/><rect class="bm-ridge" x="19" y="11" width="5" height="26" rx="2"/><rect class="bm-plate" x="25" y="7" width="5" height="34" rx="2"/><rect class="bm-ridge" x="31" y="20" width="3" height="8" rx="1"/></svg>
+        <h1>SetScape <span class="for">for Hevy</span></h1>
+      </header>
+      <p class="hero">The <em>landscape</em> of your sets.</p>
+      <p class="sub">See whether you’re getting stronger, how steadily you train, which muscles get the work, how hard you push and the order you train in, drawn from your own Hevy workouts.</p>
+      <ul class="views" aria-label="What you’ll see"><li>Strength</li><li>Consistency</li><li>Balance</li><li>Effort</li><li>Flow</li></ul>
+
+      <div id="gate-load" hidden>
+        <svg class="load-ridge" viewBox="3 7 42 34" aria-hidden="true"><rect class="lr-rod" x="3" y="22.5" width="42" height="3" rx="1.5"/><rect class="lr-pl" x="7" y="19" width="5" height="10" rx="2"/><rect class="lr-pl" x="13" y="15" width="5" height="18" rx="2"/><rect class="lr-pl" x="19" y="11" width="5" height="26" rx="2"/><rect class="lr-pl lr-pk" x="25" y="7" width="5" height="34" rx="2"/><rect class="lr-rod" x="31" y="20" width="3" height="8" rx="1"/></svg>
+        <p id="load-text" class="msg" role="status">Loading…</p>
+        <progress id="load-bar" max="1" aria-labelledby="load-text"></progress>
+        <p class="fine">The first load reads your whole history from Hevy, 10 workouts at a time.</p>
+      </div>
+
+      <div id="gate-error" hidden>
+        <p id="error-text" class="msg" role="alert"></p>
+        <p class="actions"><button id="retry" class="primary" type="button">Try again</button>
+          <a class="outlined lp-try" href="?demo">Try it with sample data</a></p>
+      </div>
+
+      <p class="fine">SetScape is an independent add-on, not made or endorsed by Hevy. <a href="numbers.html">How it counts</a> · <a href="privacy.html">Privacy notice</a>.</p>
+    </main>
+
+    <div id="app"></div>
+    <noscript><p class="gate">SetScape needs JavaScript to read and chart your workouts.</p></noscript>
+    <script src="js/theme.js"></script>
+    <script type="module" src="js/landing.js"></script>
+    <script type="module" src="js/setscape.js"></script>
+  </body>
+</html>

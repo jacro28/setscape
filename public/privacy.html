@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Privacy notice required by the Hevy API Developer Terms §8. Keep in step with compliance.md. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy notice · SetScape for Hevy</title>
+    <link rel="icon" href="brand/mark.svg" type="image/svg+xml" />
+    <style>
+      :root { color-scheme: light dark; --fg: #191C1C; --muted: #3F4849; --bg: #F7FAF9; --line: #BEC8C9; --accent: #00696F; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #E0E3E3; --muted: #BEC8C9; --bg: #101414; --line: #3F4849; --accent: #80D4DA; } }
+      body { margin: 0; font: 16px/1.6 system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+      main { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+      h1 { margin: 0 0 4px; font-size: 28px; }
+      h2 { margin: 32px 0 8px; font-size: 19px; }
+      .sub { margin: 0; color: var(--muted); }
+      a { color: var(--accent); }
+      table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; }
+      th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+      th { color: var(--muted); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="./">← SetScape for Hevy</a></p>
+      <h1>Privacy notice</h1>
+      <p class="sub">Last updated 21 December 2026</p>
+
+      <h2>In short</h2>
+      <p>SetScape reads your Hevy workouts so it can chart them for you. It does this in your own browser. Our server
+        never receives or stores your workouts, and we don’t share your data with anyone.</p>
+
+      <h2>Who we are</h2>
+      <p>SetScape for Hevy is an independent add-on built and run by an individual developer. It is not made,
+        operated or endorsed by Hevy. For questions or to exercise your rights, contact
+        <a id="contact" href="mailto:jacob@datavizdiary.com">jacob@datavizdiary.com</a>.</p>
+
+      <h2>What we access and why</h2>
+      <p>When you connect, you grant SetScape these read-only Hevy permissions:</p>
+      <table>
+        <tr><th scope="col">Permission</th><th scope="col">What it covers</th><th scope="col">Why</th></tr>
+        <tr><td>read-workout</td><td>Your workouts and exercise history</td><td>To draw the strength, consistency, balance and effort charts</td></tr>
+        <tr><td>read-exercise</td><td>Exercise details and pinned notes</td><td>Muscle groups for the balance views. Pinned notes are not used.</td></tr>
+        <tr><td>read-profile</td><td>Your user ID, name, units and Hevy Pro status</td><td>To show weights and distances in the units you use in Hevy. Pro status is not used.</td></tr>
+      </table>
+      <p>Hevy also gives every connected app your username and profile picture. SetScape shows your username and doesn’t keep the picture. It can’t change anything in your
+        Hevy account, and it does not access body measurements.</p>
+
+      <h2>Where your data goes</h2>
+      <ul>
+        <li><strong>Your workouts</strong> go directly from Hevy’s servers to your browser. All the calculations happen
+          there. Our server never receives them. Your browser keeps a copy so return visits load quickly (see below).</li>
+        <li><strong>Sign-in tokens</strong> from Hevy are kept in an encrypted cookie in your browser so you stay signed
+          in. Our server reads that cookie only to hand your browser its access to Hevy and to renew it, and stores nothing.</li>
+        <li><strong>Hosting:</strong> Cloudflare serves the site and runs the sign-in step. It processes the sign-in
+          tokens briefly, under its data processing terms. Request logs are turned off.</li>
+        <li>No analytics, advertising or tracking tools. No AI services. We never sell, combine or share your data.</li>
+        <li><strong>The sample data</strong> ("Try it with sample data") is made up in your browser. It belongs to no
+          real person, reads nothing from Hevy and saves nothing.</li>
+      </ul>
+
+      <h2>Legal basis</h2>
+      <p>We process your data to provide the service you ask for when you connect (performing our agreement with you).
+        You can stop at any time.</p>
+
+      <h2>How long we keep it</h2>
+      <p>Our server keeps nothing. The sign-in cookie lasts up to 90 days, or until you sign out. A copy of your
+        workouts, exercise list and units is saved in your browser so later visits only fetch what changed. It stays on your
+        device, is never sent to us, and is deleted when you sign out, or the next time you open SetScape after your
+        session ends or you disconnect it in Hevy. Only the account signed in on that browser is kept.</p>
+      <p>Your settings (weekly target, comparison period, the day your week starts, whether cardio-only workouts
+        count, the date your history counts from, which gap warnings you see, kg or lb, the est. 1RM formula, light or dark, and whether the Strength lists group by muscle group) are saved in the same browser, are never sent to us, and are deleted at the same times as the copy of
+        your workouts. Your Hevy user ID is saved beside them, so they are cleared if a different account signs in on that browser.</p>
+
+      <h2>Disconnecting</h2>
+      <p>"Sign out" ends your session on that browser. To remove SetScape’s access completely, disconnect it in Hevy:
+        Profile settings &gt; Apps and AI plugins. Access ends immediately.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to access, correct or erase your data, or object to its processing, by contacting us at the
+        address above. Because our server holds no workout data, erasing your data means signing out or disconnecting.
+        You can also complain to your local data protection authority.</p>
+
+      <h2>Who can use SetScape</h2>
+      <p>Hevy users aged 16 or over.</p>
+
+      <h2>Changes</h2>
+      <p>If this notice changes, the date above changes too. We’ll ask Hevy to review any change to what SetScape
+        accesses or who receives it before it takes effect.</p>
+    </main>
+  </body>
+</html>
